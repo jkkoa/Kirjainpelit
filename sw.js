@@ -1,25 +1,58 @@
-/* Tavupeli — Offline PWA Service Worker */
-const CACHE_NAME = 'tavupeli-cache-v7';
+/* Kirjainpelit — Offline PWA Service Worker
+ * Core app shell: Stale-While-Revalidate
+ * Media (/img/ and /fonts/): Precached and served Cache-First
+ */
+const CACHE_NAME = 'kirjainpelit-cache-v1';
+
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css',
-  './words.js',
-  './art.js',
-  './audio.js',
-  './board.js',
-  './app.js',
-  './gallery.html',
   './manifest.json',
   './icons/icon-192.svg',
   './icons/icon-512.svg',
+  './shared/style.css',
+  './shared/ui.js',
+  './shared/audio.js',
+  './shared/words.js',
+  './shared/art.js',
+  './shared/scheduler.js',
+  './shared/games.js',
+  './games/tavutus/',
+  './games/tavutus/index.html',
+  './games/tavutus/style.css',
+  './games/tavutus/app.js'
+];
+
+const MEDIA_ASSETS = [
   './fonts/andika-regular.woff2',
-  './fonts/andika-bold.woff2'
+  './fonts/andika-bold.woff2',
+  './img/tavutus-tile.webp',
+  './img/karhu-win.webp',
+  './img/words/banaani.webp',
+  './img/words/helikopteri.webp',
+  './img/words/jaateloauto.webp',
+  './img/words/kirahvi.webp',
+  './img/words/kissa.webp',
+  './img/words/kitara.webp',
+  './img/words/koira.webp',
+  './img/words/krokotiili.webp',
+  './img/words/kuu.webp',
+  './img/words/liikennevalot.webp',
+  './img/words/lumiukko.webp',
+  './img/words/luu.webp',
+  './img/words/omena.webp',
+  './img/words/paloauto.webp',
+  './img/words/perhonen.webp',
+  './img/words/pilvi.webp',
+  './img/words/puu.webp',
+  './img/words/sateenvarjo.webp',
+  './img/words/sukka.webp',
+  './img/words/vene.webp'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then(cache => cache.addAll([...CORE_ASSETS, ...MEDIA_ASSETS]))
   );
   self.skipWaiting();
 });
@@ -43,6 +76,18 @@ self.addEventListener('fetch', event => {
   const isMedia = /\/(img|fonts)\//.test(url.pathname);
 
   if (isMedia) {
+    // Cache-First for static illustrations and fonts
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async cache => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        const res = await fetch(req);
+        if (res && res.ok) cache.put(req, res.clone());
+        return res;
+      })
+    );
+  } else {
+    // Stale-While-Revalidate for core app shell
     event.respondWith(
       caches.open(CACHE_NAME).then(async cache => {
         const cached = await cache.match(req);
@@ -52,18 +97,6 @@ self.addEventListener('fetch', event => {
         }).catch(() => cached);
         return cached || networkPromise;
       })
-    );
-  } else {
-    event.respondWith(
-      fetch(req)
-        .then(res => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(c => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(req))
     );
   }
 });

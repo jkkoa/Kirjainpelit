@@ -1,6 +1,6 @@
 {
-  "name": "Tavupeli",
-  "short_name": "Tavupeli",
+  "name": "Kirjainpelit",
+  "short_name": "Kirjainpelit",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
