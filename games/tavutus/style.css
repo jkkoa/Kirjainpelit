@@ -1,0 +1,471 @@
+/* Tavutus — iPad Landscape First + 65" Clevertouch Taulu */
+
+.tavutus-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--bg-frame);
+  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  gap: clamp(10px, 1.6vh, 18px);
+}
+
+/* CENTER STAGE */
+.stage-zone {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage-card {
+  position: relative;
+  width: min(100%, 760px);
+  height: 100%;
+  max-height: 490px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 26px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.8vh, 18px);
+  padding: clamp(14px, 2.2vh, 26px);
+  transition: border-color 160ms ease;
+}
+
+.stage-card.state-correct {
+  border-color: var(--sage);
+}
+
+.stage-card.state-retry {
+  border-color: var(--ochre);
+}
+
+.word-art-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.word-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  transition: opacity 140ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.word-img.is-swapping {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* REVEAL NUMERAL BADGE (Same pattern as Matikkapelit Subitisaatio) */
+.reveal-badge {
+  position: absolute;
+  top: clamp(12px, 2vh, 20px);
+  right: clamp(14px, 2vw, 22px);
+  min-width: clamp(64px, 7.5vw, 88px);
+  height: clamp(64px, 7.5vw, 88px);
+  padding: 0 14px;
+  border-radius: 20px;
+  background: var(--sage-soft);
+  border: 3px solid var(--sage);
+  color: var(--sage);
+  font-size: clamp(2.1rem, 4.2vw, 3.1rem);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: 0 6px 16px rgba(42, 38, 32, 0.08);
+  animation: badgePop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal-badge.teacher {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@keyframes badgePop {
+  from {
+    opacity: 0;
+    transform: scale(0.78);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* HYPHENATED SYLLABLE STRIP (Revealed on solve, guided retry, or Taulu Näytä) */
+.syllable-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(6px, 0.9vw, 12px);
+  flex-shrink: 0;
+  padding: 2px 4px;
+  animation: stripEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes stripEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.syl-hyphen {
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+  color: var(--border-strong);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.syl-chip {
+  min-height: clamp(50px, 7vh, 64px);
+  min-width: clamp(56px, 6.8vw, 76px);
+  padding: 0 clamp(14px, 1.8vw, 22px);
+  border-radius: 15px;
+  border: 2px solid var(--border-strong);
+  background: var(--bg-board);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 140ms ease,
+              border-color 140ms ease,
+              color 140ms ease;
+}
+
+.syl-chip:active {
+  transform: scale(0.95);
+}
+
+.syl-chip.lit {
+  background: var(--clay-soft);
+  border-color: var(--clay);
+  color: #8E3523;
+}
+
+.syl-chip.solved {
+  background: var(--sage-soft);
+  border-color: var(--sage);
+  color: #214F33;
+}
+
+.syl-chip.teacher-lit {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: #1D4B82;
+}
+
+.syl-chip.pulse {
+  transform: scale(1.09);
+}
+
+/* ANSWER DOCK — CONSTANT FIXED HEIGHT SO STAGE NEVER JUMPS */
+.answer-dock {
+  --dock-h: clamp(148px, 22vh, 186px);
+  flex: 0 0 var(--dock-h);
+  height: var(--dock-h);
+  width: min(100%, 760px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.answer-dock.compact {
+  --dock-h: clamp(78px, 11.5vh, 98px);
+}
+
+/* IPAD BEAT-TAPPING CONTROLS */
+.tap-dock {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 1.8vh, 18px);
+}
+
+.beat-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2.2vw, 24px);
+}
+
+.beat-dot {
+  position: relative;
+  width: clamp(44px, 5.8vh, 56px);
+  height: clamp(44px, 5.8vh, 56px);
+  border-radius: 50%;
+  border: 2.5px solid var(--border-strong);
+  background: var(--surface);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 130ms ease,
+              border-color 130ms ease;
+}
+
+.beat-dot:active {
+  transform: scale(0.92);
+}
+
+.beat-dot.lit {
+  background: var(--clay);
+  border-color: #A4422E;
+  transform: scale(1.06);
+}
+
+.beat-dot.lit::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2.5px solid var(--clay);
+  animation: beatRipple 280ms ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes beatRipple {
+  from {
+    transform: scale(0.86);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+.tap-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.5vw, 16px);
+}
+
+.btn-taputa {
+  flex: 1 1 0;
+  min-height: clamp(66px, 9.8vh, 84px);
+  border-radius: 18px;
+  border: 2px solid #A84430;
+  border-bottom: 5px solid #8D3725;
+  background: var(--clay);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 5px 14px rgba(168, 68, 48, 0.16);
+  transition: transform 75ms ease, border-bottom-width 75ms ease, background-color 120ms ease;
+}
+
+.btn-taputa:active,
+.btn-taputa.pressed {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
+}
+
+.btn-taputa:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn-valmis {
+  min-height: clamp(66px, 9.8vh, 84px);
+  min-width: clamp(136px, 18vw, 186px);
+  font-size: clamp(1.22rem, 2.2vw, 1.5rem);
+  border-radius: 18px;
+}
+
+/* SHARED DOCK ACTION BAR (iPad Next + Taulu Game Master) */
+.dock-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.dock-action-bar button {
+  min-height: clamp(64px, 9.6vh, 80px);
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  padding: 0 36px;
+  flex: 1 1 0;
+  max-width: 280px;
+}
+
+.btn-next {
+  background: var(--sage);
+}
+
+.btn-next svg,
+.btn-dock-icon svg {
+  width: 32px;
+  height: 32px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn-dock-icon {
+  max-width: 96px !important;
+  padding: 0 !important;
+}
+
+/* GAME MASTER (TAULU) MODE — LARGER STAGE FOR 65" CLEVERTOUCH */
+.tavutus-screen.mode-teacher .stage-card {
+  width: min(100%, 960px);
+  max-height: none;
+}
+
+.tavutus-screen.mode-teacher .answer-dock {
+  width: min(100%, 960px);
+}
+
+.tavutus-screen.mode-teacher .syl-chip {
+  min-height: clamp(58px, 8vh, 74px);
+  font-size: clamp(1.7rem, 3vw, 2.45rem);
+  padding: 0 clamp(18px, 2.2vw, 28px);
+}
+
+/* END-OF-ROUND 8-WORD MINI-GALLERY */
+.end-gallery-card {
+  width: min(100%, 840px);
+  max-height: 100%;
+  padding: clamp(18px, 2.6vh, 28px) clamp(18px, 2.6vw, 30px);
+  gap: clamp(14px, 2vh, 22px);
+}
+
+.gallery-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 16px);
+}
+
+.gallery-card {
+  position: relative;
+  background: var(--bg-board);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: clamp(10px, 1.5vh, 14px) 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 140ms ease,
+              background-color 140ms ease;
+}
+
+.gallery-card:active {
+  transform: scale(0.96);
+}
+
+.gallery-card.playing {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+  transform: scale(1.03);
+}
+
+.gallery-img {
+  width: clamp(68px, 11vh, 108px);
+  height: clamp(68px, 11vh, 108px);
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.gallery-word {
+  font-size: clamp(0.88rem, 1.35vw, 1.08rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.gallery-count {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 720px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-y: auto;
+    max-height: 58vh;
+  }
+}
+
+@media (max-height: 680px) {
+  .tavutus-screen {
+    gap: 8px;
+  }
+  .answer-dock {
+    --dock-h: 132px;
+  }
+  .beat-dot {
+    width: 40px;
+    height: 40px;
+  }
+  .btn-taputa,
+  .btn-valmis {
+    min-height: 58px;
+  }
+}
