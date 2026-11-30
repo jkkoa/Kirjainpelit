@@ -1,7 +1,8 @@
 /* Tavutus — Rhythmic Syllable Counting Game Engine
  * Evidence-backed rhythm-motor beat tapping (pointerdown + left-to-right visual
- * tokens) with warm marimba chimes, zero-shame guided hyphenated retry,
- * expanding-retrieval spaced review, Clevertouch Taulu mode, and 8-word gallery.
+ * tokens) with warm marimba chimes, slow 1->N live syllable count-up reveal,
+ * zero-shame guided hyphenated retry, expanding-retrieval spaced review,
+ * Clevertouch Taulu mode, and interactive 8-word gallery.
  */
 (() => {
   const { KirjainUI, KirjainAudio, KirjainArt, KirjainScheduler } = window;
@@ -17,11 +18,11 @@
   const TAP_DEBOUNCE_MS = 85;
   const ROUND_LENGTH = 8;
 
-  const LEVELS = [
-    { id: '1-3', label: '1–3', min: 1, max: 3 },
-    { id: '3-5', label: '3–5', min: 3, max: 5 },
-    { id: '1-5', label: '1–5', min: 1, max: 5 }
-  ];
+  // Deliberate, child-paced rhythmic tempo (~97 BPM) for chanting & clapping along
+  const REVEAL_START_DELAY_MS = 240;
+  const SYLLABLE_BEAT_MS = 620;
+  const CHIP_PULSE_MS = 420;
+  const GALLERY_BEAT_MS = 580;
 
   const ROUNDS = [
     { id: '8', label: '8 korttia', openEnded: false },
@@ -39,7 +40,6 @@
   ];
 
   const config = {
-    levelId: '1-3',
     roundId: '8',
     modeId: 'player',
     audioId: 'on'
@@ -52,7 +52,6 @@
     setupScreen: document.getElementById('setup-screen'),
     gameScreen: document.getElementById('game-screen'),
     setupHome: document.getElementById('btn-setup-home'),
-    setupLevel: document.getElementById('setup-level'),
     setupRound: document.getElementById('setup-round'),
     setupMode: document.getElementById('setup-mode'),
     setupAudio: document.getElementById('setup-audio'),
@@ -128,7 +127,6 @@
      FAST PERSISTENT SETUP UI (Built once, toggle .active in place)
      ======================================================================== */
   const setupButtons = {
-    level: [],
     round: [],
     mode: [],
     audio: []
@@ -149,16 +147,10 @@
   }
 
   function syncSetupButtons() {
-    setupButtons.level.forEach(b => b.classList.toggle('active', b.dataset.id === config.levelId));
     setupButtons.round.forEach(b => b.classList.toggle('active', b.dataset.id === config.roundId));
     setupButtons.mode.forEach(b => b.classList.toggle('active', b.dataset.id === config.modeId));
     setupButtons.audio.forEach(b => b.classList.toggle('active', b.dataset.id === config.audioId));
   }
-
-  buildSegGroup(el.setupLevel, LEVELS, (id) => {
-    config.levelId = id;
-    syncSetupButtons();
-  }, setupButtons.level);
 
   buildSegGroup(el.setupRound, ROUNDS, (id) => {
     config.roundId = id;
@@ -215,12 +207,6 @@
     playbackTimers = [];
   }
 
-  function getEligibleWords() {
-    const lvl = LEVELS.find(l => l.id === config.levelId) || LEVELS[0];
-    const filtered = ALL_WORDS.filter(w => w.syllables.length >= lvl.min && w.syllables.length <= lvl.max);
-    return filtered.length >= 3 ? filtered : ALL_WORDS;
-  }
-
   /* ========================================================================
      SCREEN TRANSITIONS
      ======================================================================== */
@@ -230,15 +216,14 @@
     if (config.audioId === 'on') KirjainAudio.unlock();
     syncSoundButton();
 
-    const poolWords = getEligibleWords();
     const roundCfg = ROUNDS.find(r => r.id === config.roundId) || ROUNDS[0];
     const isTeacher = config.modeId === 'teacher';
 
     // Warm bitmap decode cache in the background for zero pop-in
-    KirjainArt.preloadWords(poolWords);
+    KirjainArt.preloadWords(ALL_WORDS);
 
     session = KirjainScheduler.createSession({
-      pool: poolWords.map(w => w.id),
+      pool: ALL_WORDS.map(w => w.id),
       roundLength: ROUND_LENGTH,
       openEnded: roundCfg.openEnded,
       maxExtraTurns: isTeacher ? 0 : 3
@@ -315,7 +300,8 @@
     // Reset stage visuals
     el.stageCard.classList.remove('state-correct', 'state-retry');
     el.revealBadge.classList.add('hidden');
-    el.revealBadge.classList.remove('teacher');
+    el.revealBadge.classList.remove('teacher', 'tick');
+    el.revealBadge.textContent = '';
     el.syllableStrip.classList.add('hidden');
     el.syllableStrip.innerHTML = '';
 
@@ -361,7 +347,7 @@
   }
 
   /* ========================================================================
-     SYLLABLE CHIPS & RHYTHMIC PLAYBACK
+     SYLLABLE CHIPS & SLOW COUNT-UP REVEAL PLAYBACK
      ======================================================================== */
   function buildSyllableStrip(mode) {
     // mode: 'retry' | 'solved' | 'teacher'
@@ -380,8 +366,9 @@
       chip.className = 'syl-chip';
       chip.textContent = syl;
       chip.dataset.idx = String(idx);
-      if (mode === 'solved') chip.classList.add('solved');
-      if (mode === 'teacher') chip.classList.add('teacher-lit');
+      if (mode === 'solved' || mode === 'teacher') {
+        chip.classList.add('pending');
+      }
 
       chip.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -408,18 +395,40 @@
     chip.classList.remove('pulse');
     void chip.offsetWidth;
     chip.classList.add('pulse');
-    const t = setTimeout(() => chip.classList.remove('pulse'), 210);
+    const t = setTimeout(() => chip.classList.remove('pulse'), CHIP_PULSE_MS);
     playbackTimers.push(t);
   }
 
-  function playWordRhythm(word = currentWord) {
+  function tickBadge(num, isTeacher) {
+    el.revealBadge.textContent = String(num);
+    el.revealBadge.classList.remove('hidden', 'tick');
+    el.revealBadge.classList.toggle('teacher', isTeacher);
+    void el.revealBadge.offsetWidth;
+    el.revealBadge.classList.add('tick');
+  }
+
+  function playCountUpReveal(word = currentWord, isTeacher = false) {
     clearPlaybackTimers();
     const chips = el.syllableStrip.querySelectorAll('.syl-chip');
+    const activeCls = isTeacher ? 'teacher-lit' : 'solved';
+
+    // Reset all chips to pending before stepping through 1 -> N slowly
+    chips.forEach(chip => {
+      chip.classList.remove('solved', 'teacher-lit', 'lit', 'pulse');
+      chip.classList.add('pending');
+    });
+
     word.syllables.forEach((_, idx) => {
       const t = setTimeout(() => {
+        const chip = chips[idx];
+        if (chip) {
+          chip.classList.remove('pending');
+          chip.classList.add(activeCls);
+          pulseChip(chip);
+        }
+        tickBadge(idx + 1, isTeacher);
         KirjainAudio.playSyllable(idx);
-        if (chips[idx]) pulseChip(chips[idx]);
-      }, idx * 240);
+      }, REVEAL_START_DELAY_MS + idx * SYLLABLE_BEAT_MS);
       playbackTimers.push(t);
     });
   }
@@ -436,9 +445,8 @@
 
     if (beats >= MAX_BEATS) return;
 
-    // Brief tactile press flash
     el.btnTaputa.classList.add('pressed');
-    setTimeout(() => el.btnTaputa.classList.remove('pressed'), 90);
+    setTimeout(() => el.btnTaputa.classList.remove('pressed'), 95);
 
     beats += 1;
     KirjainAudio.playSyllable(beats - 1);
@@ -455,7 +463,6 @@
     if (now - lastTapAt < TAP_DEBOUNCE_MS) return;
     lastTapAt = now;
 
-    // Tapping the last lit dot steps back 1 -> 0 (proven from Tavupeli v5)
     if (idx + 1 === beats) {
       beats -= 1;
       KirjainAudio.playSoftTap();
@@ -501,13 +508,9 @@
     el.stageCard.classList.remove('state-retry');
     el.stageCard.classList.add('state-correct');
 
-    el.revealBadge.textContent = String(currentWord.syllables.length);
-    el.revealBadge.classList.remove('hidden', 'teacher');
-
     buildSyllableStrip('solved');
-    playWordRhythm(currentWord);
+    playCountUpReveal(currentWord, false);
 
-    // Track unique solved words for the end-of-round gallery
     if (!solvedWords.some(w => w.id === currentWord.id)) {
       solvedWords.push(currentWord);
     }
@@ -526,12 +529,8 @@
     if (phase !== 'teacher-wait') return;
     phase = 'teacher-revealed';
 
-    el.revealBadge.textContent = String(currentWord.syllables.length);
-    el.revealBadge.classList.remove('hidden');
-    el.revealBadge.classList.add('teacher');
-
     buildSyllableStrip('teacher');
-    playWordRhythm(currentWord);
+    playCountUpReveal(currentWord, true);
 
     if (!solvedWords.some(w => w.id === currentWord.id)) {
       solvedWords.push(currentWord);
@@ -584,13 +583,13 @@
     word.syllables.forEach((_, idx) => {
       const t = setTimeout(() => {
         KirjainAudio.playSyllable(idx);
-      }, idx * 230);
+      }, idx * GALLERY_BEAT_MS);
       playbackTimers.push(t);
     });
 
     const endT = setTimeout(() => {
       cardEl.classList.remove('playing');
-    }, word.syllables.length * 230 + 260);
+    }, word.syllables.length * GALLERY_BEAT_MS + 300);
     playbackTimers.push(endT);
   }
 
@@ -605,11 +604,11 @@
   });
 
   el.btnValmis.addEventListener('click', handleValmis);
-  el.btnReplay.addEventListener('click', () => playWordRhythm(currentWord));
+  el.btnReplay.addEventListener('click', () => playCountUpReveal(currentWord, false));
   el.btnNext.addEventListener('click', loadCurrentCard);
 
   el.btnGmReveal.addEventListener('click', handleTeacherReveal);
-  el.btnGmReplay.addEventListener('click', () => playWordRhythm(currentWord));
+  el.btnGmReplay.addEventListener('click', () => playCountUpReveal(currentWord, true));
   el.btnGmNext.addEventListener('click', loadCurrentCard);
 
   el.btnEndSetup.addEventListener('click', returnToSetup);
