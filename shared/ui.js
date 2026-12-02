@@ -1,4 +1,4 @@
-/* Kirjainpelit — Shared UI Utilities (Icons, Exit modal, PWA SW) */
+/* Kirjainpelit — Shared UI Utilities (Icons, Fast Tap, Progress, Exit Modal, PWA SW) */
 window.KirjainUI = (() => {
   const ICON_CLOSE = `
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -16,6 +16,20 @@ window.KirjainUI = (() => {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <line x1="5" y1="12" x2="19" y2="12"></line>
       <polyline points="13 6 19 12 13 18"></polyline>
+    </svg>`;
+
+  const ICON_CHECK = `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>`;
+
+  const ICON_DRUM = `
+    <svg viewBox="0 0 28 28" aria-hidden="true">
+      <ellipse cx="14" cy="10" rx="10" ry="4.2"></ellipse>
+      <path d="M4 10v8.5c0 2.3 4.5 4.2 10 4.2s10-1.9 10-4.2V10"></path>
+      <line x1="9" y1="14" x2="9" y2="21.5"></line>
+      <line x1="19" y1="14" x2="19" y2="21.5"></line>
+      <line x1="14" y1="14.2" x2="14" y2="22.5"></line>
     </svg>`;
 
   const ICON_SOUND_ON = `
@@ -46,6 +60,53 @@ window.KirjainUI = (() => {
     }
   }
 
+  /* 0ms iPad pointerdown tap with visual depression & keyboard click fallback */
+  function bindFastTap(node, handler) {
+    if (!node) return;
+    let lastTouchTime = 0;
+
+    node.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button > 0) return;
+      if (node.disabled) return;
+      lastTouchTime = performance.now();
+      e.preventDefault();
+      node.classList.add('pressed');
+      handler(e);
+      setTimeout(() => node.classList.remove('pressed'), 90);
+    });
+
+    node.addEventListener('click', (e) => {
+      if (performance.now() - lastTouchTime < 450) return;
+      if (node.disabled) return;
+      handler(e);
+    });
+  }
+
+  function renderProgressDots(container, { completed, total, openEnded = false }) {
+    if (!container) return;
+    if (openEnded) {
+      container.classList.add('hidden');
+      return;
+    }
+
+    container.classList.remove('hidden');
+    if (container.children.length !== total) {
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < total; i++) {
+        const span = document.createElement('span');
+        span.className = 'prog-dot';
+        frag.appendChild(span);
+      }
+      container.replaceChildren(frag);
+    }
+
+    for (let i = 0; i < total; i++) {
+      const dot = container.children[i];
+      dot.classList.toggle('done', i < completed);
+      dot.classList.toggle('current', i === completed);
+    }
+  }
+
   function wireExitModal({ triggerBtn, modal, cancelBtn, confirmBtn, onConfirm }) {
     if (!triggerBtn || !modal) return null;
     triggerBtn.innerHTML = ICON_CLOSE;
@@ -53,9 +114,9 @@ window.KirjainUI = (() => {
     const open = () => modal.classList.remove('hidden');
     const close = () => modal.classList.add('hidden');
 
-    triggerBtn.addEventListener('click', open);
-    cancelBtn.addEventListener('click', close);
-    confirmBtn.addEventListener('click', () => {
+    bindFastTap(triggerBtn, open);
+    bindFastTap(cancelBtn, close);
+    bindFastTap(confirmBtn, () => {
       close();
       if (typeof onConfirm === 'function') onConfirm();
     });
@@ -70,10 +131,14 @@ window.KirjainUI = (() => {
     ICON_HOME,
     ICON_CLOSE,
     ICON_ARROW_RIGHT,
+    ICON_CHECK,
+    ICON_DRUM,
     ICON_SOUND_ON,
     ICON_SOUND_OFF,
     ICON_REPLAY,
     registerSW,
+    bindFastTap,
+    renderProgressDots,
     wireExitModal
   };
 })();

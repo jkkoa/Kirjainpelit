@@ -2,7 +2,7 @@
  * Core app shell: Stale-While-Revalidate
  * Media (/img/ and /fonts/): Precached and served Cache-First
  */
-const CACHE_NAME = 'kirjainpelit-cache-v3';
+const CACHE_NAME = 'kirjainpelit-cache-v4';
 
 const CORE_ASSETS = [
   './',
@@ -28,7 +28,6 @@ const MEDIA_ASSETS = [
   './fonts/andika-regular.woff2',
   './fonts/andika-bold.woff2',
   './img/tavutus-tile.webp',
-  './img/karhu-win.webp',
   './img/words/banaani.webp',
   './img/words/helikopteri.webp',
   './img/words/jaateloauto.webp',
