@@ -1,4 +1,5 @@
 /* Kirjainpelit — Shared Design System (Consistent with Matikkapelit) */
+@import url('./palette.css');
 
 @font-face {
   font-family: 'KirjainReader';
@@ -17,31 +18,8 @@
 }
 
 :root {
-  --bg-board: #FAF8F3;
-  --bg-panel: #F2EFE7;
-  --bg-frame: #F3EFE6;
-  --surface: #FFFFFF;
-  --ink: #262A2F;
-  --ink-soft: #5E646C;
-  --border: #D8D3C8;
-  --border-strong: #BEB8AC;
-  --accent: #2E6FB8;
-  --accent-soft: #E9F1FA;
-  --ochre: #DF9E3E;
-  --ochre-soft: #FBF3E4;
-  --sage: #3D855A;
-  --sage-soft: #EAF4EE;
-  --clay: #C95B44;
-  --clay-soft: #F9EAE5;
-  --bear-bg: #ECE7DE;
-  --bear-border: #4A443E;
-  --bear-ink: #36312C;
-  --danger: #C94842;
-  --danger-soft: #FAEBEA;
   --radius-card: 22px;
   --radius-btn: 14px;
-  --shadow-card: 0 8px 22px rgba(42, 38, 32, 0.08), 0 2px 5px rgba(42, 38, 32, 0.05);
-  --shadow-shell: 0 10px 30px rgba(42, 38, 32, 0.06);
   --font-main: 'KirjainReader', 'Nunito', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
@@ -57,7 +35,7 @@ html, body {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: var(--bg-board);
+  background: var(--bg-page);
   color: var(--ink);
   font-family: var(--font-main);
   user-select: none;
@@ -84,7 +62,7 @@ html, body {
   align-items: center;
   justify-content: center;
   padding: max(18px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
-  background: var(--bg-board);
+  background: var(--bg-page);
 }
 
 .hub-shell {
@@ -107,6 +85,20 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+.hub-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hub-icon {
+  width: clamp(40px, 5.2vh, 52px);
+  height: clamp(40px, 5.2vh, 52px);
+  border-radius: 13px;
+  display: block;
+  flex-shrink: 0;
 }
 
 .hub-title {
@@ -136,24 +128,24 @@ html, body {
   gap: 14px;
   padding: clamp(22px, 3vh, 32px) 22px;
   border-radius: var(--radius-card);
-  border: 2px solid var(--border);
-  background: var(--bg-board);
+  border: 2px solid var(--brand-border);
+  background: var(--brand-soft);
   color: var(--ink);
   text-decoration: none;
   text-align: center;
-  box-shadow: 0 4px 12px rgba(42, 38, 32, 0.045);
+  box-shadow: var(--shadow-tile);
   transition: transform 95ms ease, border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
 
 .game-tile:hover {
-  border-color: var(--border-strong);
+  border-color: var(--brand);
   background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
 .game-tile:active {
   transform: scale(0.975);
-  border-color: var(--ink);
+  border-color: var(--brand-deep);
   background: var(--surface);
 }
 
@@ -176,7 +168,7 @@ html, body {
   margin: 0;
   font-size: clamp(1.35rem, 2.2vw, 1.65rem);
   font-weight: 700;
-  color: var(--ink);
+  color: var(--brand-ink);
 }
 
 .game-tile-desc {
@@ -194,7 +186,7 @@ html, body {
   align-items: center;
   justify-content: center;
   padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
-  background: var(--bg-board);
+  background: var(--bg-page);
 }
 
 .setup-shell {
@@ -269,7 +261,7 @@ html, body {
   padding: 0 16px;
   border-radius: 12px;
   border: 1.5px solid var(--border);
-  background: var(--bg-board);
+  background: var(--bg-page);
   color: var(--ink);
   font-family: inherit;
   font-size: 1.02rem;
@@ -336,13 +328,13 @@ html, body {
 }
 
 .btn-primary:disabled {
-  background: #C9C4BA;
-  color: #F8F6F2;
+  background: var(--btn-disabled-bg);
+  color: var(--btn-disabled-ink);
   cursor: not-allowed;
 }
 
 .btn-secondary {
-  background: var(--bg-board);
+  background: var(--bg-page);
   border-color: var(--border-strong);
   color: var(--ink);
 }
@@ -353,7 +345,7 @@ html, body {
 }
 
 .btn-danger-outline {
-  background: #FFFFFF;
+  background: var(--danger-soft);
   border-color: var(--danger);
   color: var(--danger);
 }
@@ -377,7 +369,7 @@ html, body {
 
 .icon-btn:active {
   transform: scale(0.94);
-  background: var(--bg-panel);
+  background: var(--bg-game);
 }
 
 .icon-btn svg {
@@ -392,7 +384,7 @@ html, body {
 
 .icon-btn.muted {
   color: var(--ink-soft);
-  background: var(--bg-board);
+  background: var(--bg-page);
 }
 
 /* ==========================================================================
@@ -402,7 +394,7 @@ html, body {
 .end-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(34, 38, 43, 0.46);
+  background: var(--backdrop);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -412,12 +404,16 @@ html, body {
 
 .modal-card {
   width: min(100%, 400px);
-  background: #FFFFFF;
+  background: var(--danger-soft);
   border-radius: 22px;
-  border: 1.5px solid var(--border);
-  box-shadow: 0 16px 40px rgba(30, 28, 24, 0.18);
+  border: 2px solid var(--danger-border);
+  box-shadow: var(--shadow-modal);
   padding: 28px 24px;
   text-align: center;
+}
+
+.modal-card .btn-secondary {
+  background: var(--surface);
 }
 
 .modal-title {
@@ -452,10 +448,10 @@ html, body {
 
 .end-card {
   width: min(100%, 460px);
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 26px;
   border: 1.5px solid var(--border);
-  box-shadow: 0 18px 46px rgba(30, 28, 24, 0.2);
+  box-shadow: var(--shadow-end);
   padding: 28px 24px;
   display: flex;
   flex-direction: column;
@@ -496,7 +492,7 @@ html, body {
   flex-wrap: wrap;
   gap: clamp(6px, 0.9vw, 10px);
   padding: 6px 12px;
-  background: var(--bg-board);
+  background: var(--bg-page);
   border: 1.5px solid var(--border);
   border-radius: 999px;
 }
