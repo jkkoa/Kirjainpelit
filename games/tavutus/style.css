@@ -6,7 +6,7 @@
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  background: var(--bg-frame);
+  background: var(--bg-game);
   padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   gap: clamp(18px, 3vh, 32px);
 }
@@ -36,15 +36,17 @@
   justify-content: center;
   gap: clamp(10px, 1.6vh, 16px);
   padding: clamp(14px, 2vh, 22px);
-  transition: border-color 180ms ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .stage-card.state-correct {
   border-color: var(--sage);
+  box-shadow: 0 0 0 1px var(--sage), var(--shadow-card);
 }
 
 .stage-card.state-retry {
   border-color: var(--ochre);
+  box-shadow: 0 0 0 1.5px var(--ochre), var(--shadow-card);
 }
 
 .word-art-wrap {
@@ -90,7 +92,7 @@
   align-items: center;
   justify-content: center;
   line-height: 1;
-  box-shadow: 0 6px 16px rgba(42, 38, 32, 0.08);
+  box-shadow: var(--shadow-badge);
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -153,7 +155,7 @@
   padding: 0 clamp(12px, 1.5vw, 18px);
   border-radius: 14px;
   border: 2px solid var(--border-strong);
-  background: var(--bg-board);
+  background: var(--bg-page);
   color: var(--ink);
   font-family: inherit;
   font-size: clamp(1.3rem, 2.3vw, 1.85rem);
@@ -179,27 +181,32 @@
   opacity: 0.38;
 }
 
+.stage-card.state-retry .syl-chip:not(.lit) {
+  background: var(--ochre-soft);
+  border-color: var(--ochre);
+}
+
 .syl-chip.lit {
-  background: var(--clay-soft);
-  border-color: var(--clay);
-  color: #8E3523;
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-ink);
 }
 
 .syl-chip.solved {
   background: var(--sage-soft);
   border-color: var(--sage);
-  color: #214F33;
+  color: var(--sage);
 }
 
 .syl-chip.teacher-lit {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: #1D4B82;
+  color: var(--accent);
 }
 
 .syl-chip.pulse {
   transform: scale(1.11);
-  box-shadow: 0 6px 16px rgba(42, 38, 32, 0.12);
+  box-shadow: var(--shadow-badge);
 }
 
 /* ANSWER DOCK — CONSTANT FIXED HEIGHT SO STAGE NEVER JUMPS */
@@ -253,8 +260,8 @@
 }
 
 .beat-dot.lit {
-  background: var(--clay);
-  border-color: #A4422E;
+  background: var(--brand);
+  border-color: var(--brand-deep);
   transform: scale(1.06);
 }
 
@@ -263,7 +270,7 @@
   position: absolute;
   inset: -5px;
   border-radius: 50%;
-  border: 2.5px solid var(--clay);
+  border: 2.5px solid var(--brand);
   animation: beatRipple 320ms ease-out forwards;
   pointer-events: none;
 }
@@ -290,9 +297,9 @@
   flex: 1 1 0;
   min-height: clamp(104px, 14.5vh, 134px);
   border-radius: 22px;
-  border: 2px solid #A84430;
-  border-bottom: 6px solid #8D3725;
-  background: var(--clay);
+  border: 2px solid var(--brand-deep);
+  border-bottom: 6px solid var(--brand-deep);
+  background: var(--brand);
   color: #FFFFFF;
   font-family: inherit;
   font-size: clamp(1.5rem, 2.8vw, 1.95rem);
@@ -303,7 +310,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  box-shadow: 0 6px 18px rgba(168, 68, 48, 0.16);
+  box-shadow: var(--shadow-card);
   transition: transform 75ms ease, border-bottom-width 75ms ease, background-color 120ms ease;
 }
 
@@ -401,7 +408,7 @@
 
 .gallery-card {
   position: relative;
-  background: var(--bg-board);
+  background: var(--bg-page);
   border: 2px solid var(--border);
   border-radius: 18px;
   padding: clamp(10px, 1.5vh, 14px) 10px;
