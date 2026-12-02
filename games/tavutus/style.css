@@ -1,6 +1,8 @@
 /* Tavutus — iPad Landscape First + 65" Clevertouch Taulu */
 
 .tavutus-screen {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -8,11 +10,13 @@
   height: 100dvh;
   background: var(--bg-game);
   padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
-  gap: clamp(18px, 3vh, 32px);
+  gap: clamp(14px, 2.4vh, 26px);
 }
 
 /* CENTER STAGE */
 .stage-zone {
+  position: relative;
+  z-index: 1;
   flex: 1 1 0;
   min-height: 0;
   display: flex;
@@ -22,31 +26,37 @@
 
 .stage-card {
   position: relative;
-  width: min(100%, 560px);
+  width: min(100%, 620px);
   height: 100%;
-  max-height: clamp(260px, 43vh, 360px);
+  max-height: clamp(300px, 54vh, 450px);
   background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: 26px;
-  box-shadow: var(--shadow-card);
+  border: 2.5px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-card);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(10px, 1.6vh, 16px);
-  padding: clamp(14px, 2vh, 22px);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+  gap: clamp(10px, 1.8vh, 18px);
+  padding: clamp(16px, 2.4vh, 26px);
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 
 .stage-card.state-correct {
   border-color: var(--sage);
-  box-shadow: 0 0 0 1px var(--sage), var(--shadow-card);
+  background: var(--sage-soft);
+}
+
+.stage-card.state-teacher-focus {
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .stage-card.state-retry {
-  border-color: var(--ochre);
-  box-shadow: 0 0 0 1.5px var(--ochre), var(--shadow-card);
+  border-color: var(--ochre-deep);
+  border-width: 3px;
+  background: var(--ochre-soft);
 }
 
 .word-art-wrap {
@@ -59,19 +69,89 @@
 }
 
 .word-img {
-  max-width: clamp(160px, 26vh, 232px);
-  max-height: clamp(160px, 26vh, 232px);
+  max-width: clamp(180px, 31vh, 275px);
+  max-height: clamp(180px, 31vh, 275px);
   width: auto;
   height: 100%;
   object-fit: contain;
   display: block;
   pointer-events: none;
+  mix-blend-mode: multiply;
   transition: opacity 150ms ease, transform 170ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .word-img.is-swapping {
   opacity: 0;
   transform: translateY(6px);
+}
+
+/* FIXED-HEIGHT IN-CARD SLOT (Zero jump between empty -> emerging beats -> syllable chips) */
+.stage-strip-slot {
+  min-height: clamp(54px, 7.2vh, 66px);
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* EMERGING BEAT DOTS (Appear one by one on each tap; zero empty-slot bias) */
+.beat-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2.2vw, 24px);
+  min-height: clamp(44px, 5.8vh, 56px);
+}
+
+@keyframes beatPop {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.beat-dot {
+  position: relative;
+  width: clamp(36px, 5vh, 48px);
+  height: clamp(36px, 5vh, 48px);
+  border-radius: 50%;
+  border: 2.5px solid var(--brand-deep);
+  background: var(--brand);
+  cursor: pointer;
+  padding: 0;
+  box-shadow: var(--shadow-btn);
+  animation: beatPop 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 100ms ease;
+}
+
+.beat-dot:active {
+  transform: scale(0.9);
+}
+
+.beat-dot::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2.5px solid var(--brand);
+  animation: beatRipple 300ms ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes beatRipple {
+  from {
+    transform: scale(0.86);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.42);
+    opacity: 0;
+  }
 }
 
 /* REVEAL NUMERAL BADGE (Live count-up synced with syllable chimes) */
@@ -83,7 +163,7 @@
   height: clamp(58px, 6.8vw, 78px);
   padding: 0 12px;
   border-radius: 18px;
-  background: var(--sage-soft);
+  background: var(--surface);
   border: 3px solid var(--sage);
   color: var(--sage);
   font-size: clamp(1.9rem, 3.6vw, 2.7rem);
@@ -97,7 +177,7 @@
 }
 
 .reveal-badge.teacher {
-  background: var(--accent-soft);
+  background: var(--surface);
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -118,7 +198,7 @@
   }
 }
 
-/* HYPHENATED SYLLABLE STRIP (Revealed on solve, guided retry, or Taulu Näytä) */
+/* HYPHENATED SYLLABLE STRIP (Replaces beats in-place on retry, solve, or Taulu Näytä) */
 .syllable-strip {
   display: flex;
   align-items: center;
@@ -127,13 +207,13 @@
   gap: clamp(5px, 0.8vw, 10px);
   flex-shrink: 0;
   padding: 2px 4px;
-  animation: stripEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: stripEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes stripEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -155,7 +235,7 @@
   padding: 0 clamp(12px, 1.5vw, 18px);
   border-radius: 14px;
   border: 2px solid var(--border-strong);
-  background: var(--bg-page);
+  background: var(--surface);
   color: var(--ink);
   font-family: inherit;
   font-size: clamp(1.3rem, 2.3vw, 1.85rem);
@@ -182,8 +262,9 @@
 }
 
 .stage-card.state-retry .syl-chip:not(.lit) {
-  background: var(--ochre-soft);
-  border-color: var(--ochre);
+  background: var(--surface);
+  border-color: var(--ochre-deep);
+  color: var(--ochre-ink);
 }
 
 .syl-chip.lit {
@@ -193,13 +274,13 @@
 }
 
 .syl-chip.solved {
-  background: var(--sage-soft);
+  background: var(--surface);
   border-color: var(--sage);
   color: var(--sage);
 }
 
 .syl-chip.teacher-lit {
-  background: var(--accent-soft);
+  background: var(--surface);
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -209,12 +290,14 @@
   box-shadow: var(--shadow-badge);
 }
 
-/* ANSWER DOCK — CONSTANT FIXED HEIGHT SO STAGE NEVER JUMPS */
+/* ANSWER DOCK — CONSTANT COMPACT HEIGHT SO STAGE NEVER JUMPS */
 .answer-dock {
-  --dock-h: clamp(210px, 33vh, 276px);
+  position: relative;
+  z-index: 1;
+  --dock-h: clamp(114px, 16.5vh, 146px);
   flex: 0 0 var(--dock-h);
   height: var(--dock-h);
-  width: min(100%, 660px);
+  width: min(100%, 620px);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -225,65 +308,12 @@
   --dock-h: clamp(92px, 13vh, 118px);
 }
 
-/* IPAD BEAT-TAPPING CONTROLS (Generous breathing room + tall tactile pad) */
+/* IPAD BEAT-TAPPING CONTROLS (Icon-only tactile keycaps) */
 .tap-dock {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(22px, 3.6vh, 38px);
-}
-
-.beat-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(16px, 2.5vw, 28px);
-}
-
-.beat-dot {
-  position: relative;
-  width: clamp(46px, 6vh, 58px);
-  height: clamp(46px, 6vh, 58px);
-  border-radius: 50%;
-  border: 2.5px solid var(--border-strong);
-  background: var(--surface);
-  cursor: pointer;
-  padding: 0;
-  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
-              background-color 150ms ease,
-              border-color 150ms ease;
-}
-
-.beat-dot:active {
-  transform: scale(0.92);
-}
-
-.beat-dot.lit {
-  background: var(--brand);
-  border-color: var(--brand-deep);
-  transform: scale(1.06);
-}
-
-.beat-dot.lit::after {
-  content: '';
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  border: 2.5px solid var(--brand);
-  animation: beatRipple 320ms ease-out forwards;
-  pointer-events: none;
-}
-
-@keyframes beatRipple {
-  from {
-    transform: scale(0.86);
-    opacity: 0.6;
-  }
-  to {
-    transform: scale(1.42);
-    opacity: 0;
-  }
 }
 
 .tap-actions {
@@ -295,29 +325,35 @@
 
 .btn-taputa {
   flex: 1 1 0;
-  min-height: clamp(104px, 14.5vh, 134px);
+  min-height: clamp(96px, 13.5vh, 126px);
   border-radius: 22px;
   border: 2px solid var(--brand-deep);
   border-bottom: 6px solid var(--brand-deep);
   background: var(--brand);
   color: #FFFFFF;
-  font-family: inherit;
-  font-size: clamp(1.5rem, 2.8vw, 1.95rem);
-  font-weight: 700;
-  letter-spacing: 0.01em;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   box-shadow: var(--shadow-card);
-  transition: transform 75ms ease, border-bottom-width 75ms ease, background-color 120ms ease;
+  transition: transform 75ms ease, border-bottom-width 75ms ease, background-color 110ms ease;
+}
+
+.btn-taputa svg {
+  width: clamp(44px, 6.2vh, 58px);
+  height: clamp(44px, 6.2vh, 58px);
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .btn-taputa:active,
 .btn-taputa.pressed {
   transform: translateY(3px);
   border-bottom-width: 2px;
+  background: var(--brand-deep);
 }
 
 .btn-taputa:disabled {
@@ -326,10 +362,20 @@
 }
 
 .btn-valmis {
-  min-height: clamp(104px, 14.5vh, 134px);
-  min-width: clamp(144px, 18vw, 192px);
-  font-size: clamp(1.28rem, 2.3vw, 1.55rem);
+  min-height: clamp(96px, 13.5vh, 126px);
+  min-width: clamp(134px, 18vw, 180px);
   border-radius: 22px;
+  padding: 0;
+}
+
+.btn-valmis svg {
+  width: clamp(38px, 5.2vh, 48px);
+  height: clamp(38px, 5.2vh, 48px);
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* SHARED DOCK ACTION BAR (iPad Next + Taulu Game Master) */
@@ -350,39 +396,35 @@
   border-radius: 18px;
 }
 
-.btn-next {
-  background: var(--sage);
-}
-
 .btn-next svg,
 .btn-dock-icon svg {
   width: 34px;
   height: 34px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 2.5;
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .btn-dock-icon {
-  max-width: 100px !important;
+  max-width: 104px !important;
   padding: 0 !important;
 }
 
 /* GAME MASTER (TAULU) MODE — BALANCED STAGE FOR 65" CLEVERTOUCH */
 .tavutus-screen.mode-teacher .stage-card {
-  width: min(100%, 740px);
-  max-height: clamp(360px, 58vh, 520px);
+  width: min(100%, 760px);
+  max-height: clamp(380px, 60vh, 540px);
 }
 
 .tavutus-screen.mode-teacher .word-img {
-  max-width: clamp(220px, 34vh, 330px);
-  max-height: clamp(220px, 34vh, 330px);
+  max-width: clamp(230px, 36vh, 340px);
+  max-height: clamp(230px, 36vh, 340px);
 }
 
 .tavutus-screen.mode-teacher .answer-dock {
-  width: min(100%, 740px);
+  width: min(100%, 760px);
 }
 
 .tavutus-screen.mode-teacher .syl-chip {
@@ -410,8 +452,9 @@
   position: relative;
   background: var(--bg-page);
   border: 2px solid var(--border);
+  border-bottom-width: 4px;
   border-radius: 18px;
-  padding: clamp(10px, 1.5vh, 14px) 10px;
+  padding: clamp(10px, 1.4vh, 14px) 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -420,9 +463,9 @@
   cursor: pointer;
   font-family: inherit;
   color: var(--ink);
-  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 160ms ease,
-              background-color 160ms ease;
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 150ms ease,
+              background-color 150ms ease;
 }
 
 .gallery-card:active {
@@ -432,12 +475,12 @@
 .gallery-card.playing {
   border-color: var(--sage);
   background: var(--sage-soft);
-  transform: scale(1.03);
+  transform: scale(1.025);
 }
 
 .gallery-img {
-  width: clamp(68px, 11vh, 108px);
-  height: clamp(68px, 11vh, 108px);
+  width: clamp(64px, 10.5vh, 102px);
+  height: clamp(64px, 10.5vh, 102px);
   object-fit: contain;
   display: block;
   pointer-events: none;
@@ -445,11 +488,27 @@
 }
 
 .gallery-word {
-  font-size: clamp(0.88rem, 1.35vw, 1.08rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1px;
+  font-size: clamp(0.88rem, 1.35vw, 1.06rem);
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--ink);
   line-height: 1.2;
+}
+
+.gallery-syl {
+  padding: 1px 3px;
+  border-radius: 6px;
+  transition: background-color 120ms ease, color 120ms ease, transform 120ms ease;
+}
+
+.gallery-syl.lit {
+  background: var(--sage);
+  color: #FFFFFF;
 }
 
 .gallery-count {
@@ -480,20 +539,13 @@
 
 @media (max-height: 680px) {
   .tavutus-screen {
-    gap: 12px;
+    gap: 10px;
   }
   .answer-dock {
-    --dock-h: 176px;
-  }
-  .tap-dock {
-    gap: 16px;
-  }
-  .beat-dot {
-    width: 42px;
-    height: 42px;
+    --dock-h: 98px;
   }
   .btn-taputa,
   .btn-valmis {
-    min-height: 88px;
+    min-height: 82px;
   }
 }

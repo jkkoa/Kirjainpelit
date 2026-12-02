@@ -1,49 +1,54 @@
 # Kirjainpelit — Architecture & Style Guide
 
-Sister app to **Matikkapelit**. Reference document for adding Finnish *esikoulu* KÄTS mini-games (**Tavutus**, **Tavupalapeli**, **Puuttuva kirjain**, **Alku- ja loppuäänne**, etc.) one by one while staying visually related to **Matikkapelit** yet distinctly **Kirjainpelit**.
+Sister app to **Matikkapelit**. Reference document for adding Finnish *esikoulu* KÄTS mini-games (**Tavutus**, **Tavupalapeli**, **Puuttuva kirjain**, **Alku- ja loppuäänne**, etc.) while keeping both apps **cohesive siblings with distinct worlds**.
 
 **Sibling Light Worlds (Calm & Minimal):**
 - Both apps share **one identical palette file** (`shared/palette.css`) containing shared state colors plus explicit `[data-theme="warm"]` (Kirjainpelit) and `[data-theme="cool"]` (Matikkapelit) token sets.
-- **Kirjainpelit** (`data-theme="warm"`): Warm paper (`#FAF8F3` / `#F3EFE6`) + **terracotta** signature (`#B95A35`) + storybook illustrations.
-- **Matikkapelit** (`data-theme="cool"`): Cool lunar-mist (`#F4F7FA` / `#EBF0F6`) + **dusty violet** signature (`#6B5CA5`) + planet icons.
+- **Kirjainpelit** (`data-theme="warm"`): Warm paper (`#FAF7F0` / `#EFE9DC`), warm espresso-charcoal ink & shadows (`#2B2622`), **terracotta** signature (`#B95A35`), solid-fill terracotta vector icon, left-aligned editorial Hub with portrait cards (soft `26px` / `20px` corners), calm layered **rolling hills** along the bottom horizon, and marimba rhythm.
+- **Matikkapelit** (`data-theme="cool"`): Cool lunar-mist (`#F4F7FA` / `#E4ECF4`), slate ink & shadows (`#1E293B`), **dusty violet** signature (`#6B5CA5`), solid-fill violet icon, matching left-aligned portrait-card Hub (crisper `20px` / `14px` observatory art windows), calm **curved lunar horizon** along the bottom, and silent spatial design.
 
 ## Design Tokens (`shared/palette.css` + `shared/style.css`)
 
 - **Typography**: Self-hosted **SIL Andika** (`fonts/andika-regular.woff2`, `fonts/andika-bold.woff2`), loaded via `KirjainReader` (offline-first, GDPR-safe, zero external requests).
 - **Shared State Colors (identical in both apps)**:
-  - Correct / next button: `--sage: #3D855A`, `--sage-soft: #EAF4EE`
-  - Try again (sole kid retry cue): `--ochre: #DF9E3E`, `--ochre-soft: #FBF3E4`
-  - Teacher controls / current card: `--accent: #2E6FB8`, `--accent-soft: #E9F1FA`
-  - Exit confirmation (teacher-only — **never** on kid answers): `--danger: #C94842`, `--danger-soft: #FAEBEA`, `--danger-border`
+  - Correct / next button: `--sage: #2F744B`, `--sage-deep: #225938`, `--sage-soft: #E8F4ED`
+  - Try again (sole kid retry cue): `--ochre: #DF9E3E`, `--ochre-deep: #B8791E`, `--ochre-soft: #FBF3E4`, `--ochre-ink: #7A4E0F`
+  - Teacher `Taulu` controls & reveals: `--accent: #2E6FB8`, `--accent-deep: #235894`, `--accent-soft: #E9F1FA`
+  - Exit confirmation (teacher-only — **never** on kid answers): `--danger: #C94842`, `--danger-deep: #A63631`, `--danger-soft: #FAEBEA`, `--danger-border`
 - **Kirjainpelit Warm Tokens (`data-theme="warm"`)**:
-  - Page / game backgrounds: `--bg-page: #FAF8F3`, `--bg-game: #F3EFE6`
+  - Page / game tabletop backgrounds: `--bg-page: #FAF7F0`, `--bg-game: #EFE9DC`
+  - Horizon waves: `--horizon-back: #F3E4DB`, `--horizon-front: #E7EFE3`, `--horizon-game: #E6DECE`
   - Card surface: `--surface: #FFFFFF`
-  - Ink & dark buttons: `--ink: #262A2F`, `--ink-soft: #5E646C`, `--ink-faded: #8C877E` (faded wrong answer)
-  - Borders: `--border: #D8D3C8`, `--border-strong: #BEB8AC`
-  - Signature terracotta (app icon, hub tiles, `Taputa` beat action — never a game state): `--brand: #B95A35`, `--brand-soft: #F7EDE9`, `--brand-deep: #984A2B`, `--brand-ink: #733821`, `--brand-border`
-- **Interaction & UX rules (iPad Pro & 65" Clevertouch)**:
-  - **No-shame feedback**: Never show red on child-facing answers. Wrong/eliminated choices fade to muted neutral (`--ink-faded` on `--bg-game`), while ochre (`--ochre` / `--ochre-soft`) alone signals "try again".
-  - **Game flow**: Hub (`index.html`) → Game Setup (`.setup-shell` + `Aloita`) → Full-screen Game (`#game-screen`) → Calm End Screen (`#end-screen` with `Asetukset` / `Uudestaan`).
+  - Ink & dark keycaps: `--ink: #2B2622`, `--ink-deep: #1A1613`, `--ink-soft: #635B53`, `--ink-faded: #948B80`
+  - Borders: `--border: #D9D1C3`, `--border-strong: #BEB4A3`
+  - Radii: `--radius-card: 26px`, `--radius-art: 20px`, `--radius-btn: 16px`
+  - Signature terracotta (solid icon, active setup pills, current progress dot, `.btn-brand`, drum pad, emerging beats — never a feedback state): `--brand: #B95A35`, `--brand-soft: #F7ECE7`, `--brand-deep: #944425`, `--brand-ink: #72341C`, `--brand-border`
+- **Layout & UX Standards (iPad Pro & 65" Clevertouch — mirrored in Matikkapelit)**:
+  - **Hub**: Left-aligned brand header + tall portrait cards (`ready: true` games only, zero `"Tulossa"` placeholders, zero subtitles) anchored by subtle 100%-still rolling hills at the bottom.
+  - **Split-panel Setup**: Left tinted aside (Home button, game title, large game illustration on a subtle bottom hill — zero helper sentences) + right white panel (1-word group labels, brand-tinted active pills, full-width 3D `.btn-brand` `Aloita`).
+  - **Minimum text**: Kid-facing gameplay buttons are **100% icon-only** (drum, checkmark, replay, arrow, sound, exit). Teacher chrome uses 1-word Finnish labels (`Aloita`, `Näytä`, `Lopeta?`, `Jatka`, `Lopeta`, `Asetukset`, `Uudestaan`). Zero praise copy.
+  - **Emerging in-card beat tokens (`Tavutus`)**: Never pre-draw empty beat slots (avoids empty-slot completion bias and split attention), and never place dots above Finnish syllable letters (avoids diacritic collision with `Ä`/`Ö`). Beats appear one-by-one inside a fixed-height slot below the illustration and transform in-place into hyphenated syllable chips on retry/reveal.
+  - **Unified tactile 3D keycaps**: Primary kid and action buttons use a physical `5–6px` bottom lip depressing to `2px` on `0ms` `pointerdown` (`KirjainUI.bindFastTap`).
+  - **No-shame feedback**: Never show red on child-facing answers. Wrong/eliminated choices fade to muted neutral (`--ink-faded` on `--bg-game`); retry stage cards fill with `--ochre-soft` + `3px solid --ochre-deep`.
   - **100% still when idle**: Zero ambient looping animations; tactile animations run only on interaction.
   - **Warm marimba audio (`shared/audio.js`)**: Pre-rendered PCM `AudioBuffer` rising pentatonic chimes (`pointerdown` unlock, `visibilitychange` suspend, mute toggle in setup & top bar). Zero TTS, zero cartoon SFX, zero shame buzzers.
-  - **Fast menus**: Build setup buttons once on load and toggle `.active` in place.
-  - **Hardware hygiene**: `height: 100vh;` before `height: 100dvh;`, zero page scroll, `touch-action: manipulation`, safe-area padding, `pointerdown` with debounce on rhythmic pads, pre-decoded `.webp` images (`shared/art.js`) for zero pop-in.
+  - **Hardware & a11y hygiene**: `height: 100vh;` before `height: 100dvh;`, zero page scroll, `touch-action: manipulation`, safe-area padding on all screens & modals, `@media (prefers-reduced-motion: reduce)`, keyboard shortcuts (`Space`/`Enter`/`Backspace`/`Escape`), pre-decoded `.webp` images (`shared/art.js`).
   - **Zero PII (*tietosuoja*)**: Never store student names, logins, analytics, or cross-session scores.
 
 ## Storybook Artwork Style (`img/*.webp`)
 
 New hub tiles and word illustrations match `img/tavutus-tile.webp` and `img/words/*.webp`:
 - Uniform thick dark-charcoal ink outline (`#2F3338`)
-- Flat muted warm Scandinavian colors with minimal shading
-- Transparent `512x512` `.webp` for hub tiles, clean `512x512` `.webp` for word cards, zero text, zero cast ground shadow.
+- Flat muted warm Scandinavian gouache colors with minimal shading
+- Transparent `512x512` `.webp` for hub/setup tiles, clean `512x512` `.webp` for word cards (rendered with `mix-blend-mode: multiply` so white backgrounds blend seamlessly into tinted stage cards), zero text, zero cast ground shadow.
 
 ## Shared Modules (`shared/`)
 
 | File | Global | Purpose |
 | --- | --- | --- |
-| `shared/palette.css` | — | Canonical shared state colors plus warm (Kirjainpelit) and cool (Matikkapelit) theme tokens — keep identical in both repos. |
-| `shared/style.css` | — | Imports `palette.css`; shared hub grid, setup shell, buttons, top bar, progress dots, exit modal, end card. |
-| `shared/ui.js` | `KirjainUI` | Shared SVG icons, single-step exit modal wiring, SW registration. |
+| `shared/palette.css` | — | Canonical shared state colors plus warm (Kirjainpelit) and cool (Matikkapelit) theme tokens — keep byte-identical in both repos. |
+| `shared/style.css` | — | Imports `palette.css`; portrait hub, bottom horizon waves, split-panel setup, 3D tactile buttons, hoisted `.game-topbar`/`.progress-dots`, exit modal, end card, `prefers-reduced-motion`. |
+| `shared/ui.js` | `KirjainUI` | Shared SVG icons, 0ms `bindFastTap`, `renderProgressDots`, single-step exit modal wiring, SW registration. |
 | `shared/audio.js` | `KirjainAudio` | Pre-rendered PCM Web Audio rising pentatonic marimba chimes + mute & lifecycle handling. |
 | `shared/words.js` | `KIRJAIN_WORDS` | Shared Finnish *esikoulu* syllable word deck (20 calibration words, expandable to 50–60). |
 | `shared/art.js` | `KirjainArt` | Pre-decoded `.webp` word image cache for zero pop-in card transitions. |
@@ -52,7 +57,7 @@ New hub tiles and word illustrations match `img/tavutus-tile.webp` and `img/word
 
 ## Adding a New Game Checklist
 
-1. Create `games/<id>/index.html` (with `<html lang="fi" data-theme="warm">`), `style.css`, `app.js` linking `../../shared/style.css` and needed `../../shared/*.js`.
+1. Create `games/<id>/index.html` (with `<html lang="fi" data-theme="warm">`, font/tile preloads, split-panel `.setup-layout`, bottom `.game-horizon` wave, and `theme-color: #FAF7F0`), `style.css`, `app.js` linking `../../shared/style.css` and needed `../../shared/*.js`.
 2. Add a transparent `512x512` tile illustration `img/<id>-tile.webp` in matching Style B storybook style.
 3. Add the game entry (`ready: true`) to `shared/games.js`.
 4. Add the new files (`./games/<id>/...` and `./img/<id>-tile.webp`) to `sw.js` and bump `CACHE_NAME`.

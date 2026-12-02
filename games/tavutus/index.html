@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#FAF8F3" />
+  <meta name="theme-color" content="#FAF7F0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Tavutus" />
@@ -13,22 +13,29 @@
   <link rel="apple-touch-icon" href="../../icons/icon-192.svg" />
   <link rel="preload" href="../../fonts/andika-regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../../fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../img/tavutus-tile.webp" as="image" type="image/webp" />
   <link rel="stylesheet" href="../../shared/style.css" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <!-- SETUP SCREEN -->
+  <!-- SPLIT-PANEL SETUP SCREEN -->
   <main id="setup-screen" class="screen setup-screen">
-    <div class="setup-shell">
-      <header class="setup-header">
-        <div class="setup-header-left">
+    <div class="setup-layout">
+      <aside class="setup-aside">
+        <div class="setup-aside-top">
           <a id="btn-setup-home" class="icon-btn" href="../../index.html" aria-label="Päävalikko"></a>
           <h1>Tavutus</h1>
         </div>
-      </header>
+        <div class="setup-aside-art">
+          <img src="../../img/tavutus-tile.webp" alt="" decoding="sync" draggable="false" />
+        </div>
+        <svg class="setup-aside-wave" viewBox="0 0 360 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,62 C95,22 230,86 360,46 L360,120 L0,120 Z" fill="var(--horizon-back)" />
+        </svg>
+      </aside>
 
-      <div class="setup-grid">
-        <section class="setup-col">
+      <div class="setup-panel">
+        <div class="setup-groups">
           <div class="setup-group">
             <span class="setup-label">Tila</span>
             <div id="setup-mode" class="seg-row" role="group" aria-label="Tila"></div>
@@ -38,19 +45,17 @@
             <span class="setup-label">Äänet</span>
             <div id="setup-audio" class="seg-row" role="group" aria-label="Äänet"></div>
           </div>
-        </section>
 
-        <section class="setup-col">
           <div class="setup-group">
             <span class="setup-label">Kierros</span>
             <div id="setup-round" class="seg-row" role="group" aria-label="Kierros"></div>
           </div>
-        </section>
-      </div>
+        </div>
 
-      <footer class="setup-footer">
-        <button id="btn-start" type="button" class="btn-primary">Aloita</button>
-      </footer>
+        <footer class="setup-footer">
+          <button id="btn-start" type="button" class="btn-brand">Aloita</button>
+        </footer>
+      </div>
     </div>
   </main>
 
@@ -70,39 +75,48 @@
           <img id="word-img" class="word-img" src="" alt="" decoding="async" draggable="false" />
         </div>
         <div id="reveal-badge" class="reveal-badge hidden" aria-live="polite"></div>
-        <div id="syllable-strip" class="syllable-strip hidden" role="group" aria-label="Tavut"></div>
+
+        <!-- FIXED-HEIGHT IN-CARD SLOT: Emerging beats -> morph in-place to syllable chips -->
+        <div class="stage-strip-slot">
+          <div id="beat-row" class="beat-row" role="group" aria-label="Taputukset"></div>
+          <div id="syllable-strip" class="syllable-strip hidden" role="group" aria-label="Tavut"></div>
+        </div>
       </div>
     </section>
 
     <section class="answer-dock">
-      <!-- IPAD BEAT-TAPPING DOCK -->
+      <!-- IPAD BEAT-TAPPING DOCK (100% icon-only for pre-readers) -->
       <div id="tap-dock" class="tap-dock">
-        <div id="beat-row" class="beat-row" role="group" aria-label="Taputukset"></div>
         <div class="tap-actions">
-          <button id="btn-taputa" type="button" class="btn-taputa">Taputa</button>
-          <button id="btn-valmis" type="button" class="btn-primary btn-valmis" disabled>Valmis</button>
+          <button id="btn-taputa" type="button" class="btn-taputa" aria-label="Taputa"></button>
+          <button id="btn-valmis" type="button" class="btn-primary btn-valmis" aria-label="Valmis" disabled></button>
         </div>
       </div>
 
-      <!-- IPAD NEXT BAR -->
+      <!-- IPAD NEXT BAR (100% icon-only) -->
       <div id="next-bar" class="dock-action-bar hidden">
         <button id="btn-replay" type="button" class="btn-secondary btn-dock-icon" aria-label="Toista rytmi"></button>
-        <button id="btn-next" type="button" class="btn-primary btn-next" aria-label="Seuraava"></button>
+        <button id="btn-next" type="button" class="btn-next" aria-label="Seuraava"></button>
       </div>
 
-      <!-- TAULU / GAME MASTER DOCK -->
+      <!-- TAULU / GAME MASTER DOCK (Teacher blue + Sage next) -->
       <div id="teacher-bar" class="dock-action-bar hidden">
-        <button id="btn-gm-reveal" type="button" class="btn-primary">Näytä</button>
-        <button id="btn-gm-replay" type="button" class="btn-secondary btn-dock-icon hidden" aria-label="Toista rytmi"></button>
-        <button id="btn-gm-next" type="button" class="btn-primary btn-next hidden" aria-label="Seuraava"></button>
+        <button id="btn-gm-reveal" type="button" class="btn-teacher">Näytä</button>
+        <button id="btn-gm-replay" type="button" class="btn-teacher-soft btn-dock-icon hidden" aria-label="Toista rytmi"></button>
+        <button id="btn-gm-next" type="button" class="btn-next hidden" aria-label="Seuraava"></button>
       </div>
     </section>
+
+    <!-- Gentle warm horizon wave cradling the dock (100% still) -->
+    <svg class="game-horizon" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,66 C340,10 680,106 1060,72 C1240,56 1360,34 1440,42 L1440,180 L0,180 Z" fill="var(--horizon-game)" />
+    </svg>
   </main>
 
   <!-- SINGLE-STEP PROTECTED EXIT MODAL -->
   <div id="exit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exit-title">
     <div class="modal-card">
-      <h2 id="exit-title" class="modal-title">Lopetetaanko?</h2>
+      <h2 id="exit-title" class="modal-title">Lopeta?</h2>
       <div class="modal-actions">
         <button id="btn-modal-cancel" type="button" class="btn-secondary">Jatka</button>
         <button id="btn-modal-confirm" type="button" class="btn-danger">Lopeta</button>
@@ -110,13 +124,13 @@
     </div>
   </div>
 
-  <!-- END OF ROUND 8-WORD GALLERY -->
+  <!-- END OF ROUND 8-WORD GALLERY (Zero praise text) -->
   <div id="end-screen" class="end-backdrop hidden" role="dialog" aria-modal="true" aria-label="Kierros valmis">
     <div class="end-card end-gallery-card">
       <div id="gallery-grid" class="gallery-grid" role="list"></div>
       <div class="end-actions">
         <button id="btn-end-setup" type="button" class="btn-secondary">Asetukset</button>
-        <button id="btn-end-again" type="button" class="btn-primary">Uudestaan</button>
+        <button id="btn-end-again" type="button" class="btn-brand">Uudestaan</button>
       </div>
     </div>
   </div>

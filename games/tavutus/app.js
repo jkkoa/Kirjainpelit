@@ -1,8 +1,8 @@
 /* Tavutus — Rhythmic Syllable Counting Game Engine
- * Evidence-backed rhythm-motor beat tapping (pointerdown + left-to-right visual
- * tokens) with warm marimba chimes, slow 1->N live syllable count-up reveal,
- * zero-shame guided hyphenated retry, expanding-retrieval spaced review,
- * Clevertouch Taulu mode, and interactive 8-word gallery.
+ * Evidence-backed rhythm-motor beat tapping (pointerdown + emerging in-card
+ * beat tokens that transform in-place into hyphenated syllable chips),
+ * warm marimba chimes, slow 1->N live count-up reveal, zero-shame guided retry,
+ * expanding-retrieval spaced review, Clevertouch Taulu mode, and 8-word gallery.
  */
 (() => {
   const { KirjainUI, KirjainAudio, KirjainArt, KirjainScheduler } = window;
@@ -12,7 +12,7 @@
   KirjainUI.registerSW('../../sw.js');
 
   /* ========================================================================
-     CONFIG OPTIONS
+     CONFIG OPTIONS (Minimal 1-word / icon labels)
      ======================================================================== */
   const MAX_BEATS = 5;
   const TAP_DEBOUNCE_MS = 85;
@@ -25,8 +25,8 @@
   const GALLERY_BEAT_MS = 580;
 
   const ROUNDS = [
-    { id: '8', label: '8 korttia', openEnded: false },
-    { id: 'vapaa', label: 'Vapaa', openEnded: true }
+    { id: '8', label: '8', openEnded: false },
+    { id: 'vapaa', label: '∞', ariaLabel: 'Vapaa', openEnded: true }
   ];
 
   const MODES = [
@@ -35,8 +35,8 @@
   ];
 
   const AUDIO_OPTS = [
-    { id: 'on', label: 'Päällä', muted: false },
-    { id: 'off', label: 'Pois', muted: true }
+    { id: 'on', icon: KirjainUI.ICON_SOUND_ON, ariaLabel: 'Äänet päällä', muted: false },
+    { id: 'off', icon: KirjainUI.ICON_SOUND_OFF, ariaLabel: 'Äänet pois', muted: true }
   ];
 
   const config = {
@@ -64,11 +64,11 @@
     stageCard: document.getElementById('stage-card'),
     wordImg: document.getElementById('word-img'),
     revealBadge: document.getElementById('reveal-badge'),
+    beatRow: document.getElementById('beat-row'),
     syllableStrip: document.getElementById('syllable-strip'),
 
     answerDock: document.querySelector('.answer-dock'),
     tapDock: document.getElementById('tap-dock'),
-    beatRow: document.getElementById('beat-row'),
     btnTaputa: document.getElementById('btn-taputa'),
     btnValmis: document.getElementById('btn-valmis'),
 
@@ -95,6 +95,8 @@
      STATIC ICONS & EXIT MODAL
      ======================================================================== */
   el.setupHome.innerHTML = KirjainUI.ICON_HOME;
+  el.btnTaputa.innerHTML = KirjainUI.ICON_DRUM;
+  el.btnValmis.innerHTML = KirjainUI.ICON_CHECK;
   el.btnReplay.innerHTML = KirjainUI.ICON_REPLAY;
   el.btnNext.innerHTML = KirjainUI.ICON_ARROW_RIGHT;
   el.btnGmReplay.innerHTML = KirjainUI.ICON_REPLAY;
@@ -107,7 +109,7 @@
     el.btnSound.setAttribute('aria-pressed', String(!muted));
   }
 
-  el.btnSound.addEventListener('click', () => {
+  KirjainUI.bindFastTap(el.btnSound, () => {
     const nextMuted = !KirjainAudio.isMuted();
     KirjainAudio.setMuted(nextMuted);
     config.audioId = nextMuted ? 'off' : 'on';
@@ -138,18 +140,37 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'seg-btn';
-      btn.textContent = opt.label;
       btn.dataset.id = opt.id;
-      btn.addEventListener('click', () => onSelect(opt.id));
+      if (opt.icon) {
+        btn.innerHTML = opt.icon;
+      } else {
+        btn.textContent = opt.label;
+      }
+      if (opt.ariaLabel) {
+        btn.setAttribute('aria-label', opt.ariaLabel);
+      }
+      KirjainUI.bindFastTap(btn, () => onSelect(opt.id));
       container.appendChild(btn);
       store.push(btn);
     });
   }
 
   function syncSetupButtons() {
-    setupButtons.round.forEach(b => b.classList.toggle('active', b.dataset.id === config.roundId));
-    setupButtons.mode.forEach(b => b.classList.toggle('active', b.dataset.id === config.modeId));
-    setupButtons.audio.forEach(b => b.classList.toggle('active', b.dataset.id === config.audioId));
+    setupButtons.round.forEach(b => {
+      const on = b.dataset.id === config.roundId;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    setupButtons.mode.forEach(b => {
+      const on = b.dataset.id === config.modeId;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    setupButtons.audio.forEach(b => {
+      const on = b.dataset.id === config.audioId;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
   }
 
   buildSegGroup(el.setupRound, ROUNDS, (id) => {
@@ -171,23 +192,6 @@
 
   syncSetupButtons();
   syncSoundButton();
-
-  /* ========================================================================
-     PERSISTENT BEAT DOTS (Built once)
-     ======================================================================== */
-  const beatDots = [];
-  for (let i = 0; i < MAX_BEATS; i++) {
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.className = 'beat-dot';
-    dot.setAttribute('aria-label', `${i + 1}`);
-    dot.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      handleBeatDotTap(i);
-    });
-    el.beatRow.appendChild(dot);
-    beatDots.push(dot);
-  }
 
   /* ========================================================================
      GAME STATE
@@ -250,31 +254,49 @@
     el.setupScreen.classList.remove('hidden');
   }
 
-  /* ========================================================================
-     PROGRESS DOTS
-     ======================================================================== */
   function renderProgressDots() {
     if (!session) return;
-    const prog = session.progress();
-    if (prog.openEnded) {
-      el.progressDots.classList.add('hidden');
-      return;
+    KirjainUI.renderProgressDots(el.progressDots, session.progress());
+  }
+
+  /* ========================================================================
+     EMERGING IN-CARD BEAT TOKENS (Zero pre-drawn empty circles)
+     ======================================================================== */
+  function renderEmergingBeats() {
+    const showBeats = phase === 'solving';
+    el.beatRow.classList.toggle('hidden', !showBeats);
+
+    if (showBeats) {
+      while (el.beatRow.children.length < beats) {
+        const idx = el.beatRow.children.length;
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'beat-dot';
+        dot.setAttribute('aria-label', `${idx + 1}`);
+        dot.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          handleBeatDotUndo(idx);
+        });
+        el.beatRow.appendChild(dot);
+      }
+      while (el.beatRow.children.length > beats) {
+        el.beatRow.removeChild(el.beatRow.lastChild);
+      }
     }
 
-    el.progressDots.classList.remove('hidden');
-    while (el.progressDots.children.length < prog.total) {
-      const d = document.createElement('span');
-      d.className = 'prog-dot';
-      el.progressDots.appendChild(d);
-    }
-    while (el.progressDots.children.length > prog.total) {
-      el.progressDots.removeChild(el.progressDots.lastChild);
-    }
+    el.btnValmis.disabled = beats === 0;
+  }
 
-    Array.from(el.progressDots.children).forEach((dot, idx) => {
-      dot.classList.toggle('done', idx < prog.completed);
-      dot.classList.toggle('current', idx === prog.completed);
-    });
+  function handleBeatDotUndo(idx) {
+    if (phase !== 'solving') return;
+    const now = performance.now();
+    if (now - lastTapAt < TAP_DEBOUNCE_MS) return;
+    lastTapAt = now;
+
+    // Tapping the last dot steps back by 1; tapping an earlier dot trims cleanly to that count
+    beats = (idx + 1 === beats) ? beats - 1 : idx + 1;
+    KirjainAudio.playSoftTap();
+    renderEmergingBeats();
   }
 
   /* ========================================================================
@@ -298,10 +320,11 @@
     renderProgressDots();
 
     // Reset stage visuals
-    el.stageCard.classList.remove('state-correct', 'state-retry');
+    el.stageCard.classList.remove('state-correct', 'state-retry', 'state-teacher-focus');
     el.revealBadge.classList.add('hidden');
     el.revealBadge.classList.remove('teacher', 'tick');
     el.revealBadge.textContent = '';
+    el.beatRow.innerHTML = '';
     el.syllableStrip.classList.add('hidden');
     el.syllableStrip.innerHTML = '';
 
@@ -325,6 +348,7 @@
 
     // Configure dock
     if (isTeacher) {
+      el.beatRow.classList.add('hidden');
       el.tapDock.classList.add('hidden');
       el.nextBar.classList.add('hidden');
       el.teacherBar.classList.remove('hidden');
@@ -335,15 +359,8 @@
       el.teacherBar.classList.add('hidden');
       el.nextBar.classList.add('hidden');
       el.tapDock.classList.remove('hidden');
-      renderBeatDots();
+      renderEmergingBeats();
     }
-  }
-
-  function renderBeatDots() {
-    beatDots.forEach((dot, idx) => {
-      dot.classList.toggle('lit', idx < beats);
-    });
-    el.btnValmis.disabled = beats === 0;
   }
 
   /* ========================================================================
@@ -351,6 +368,7 @@
      ======================================================================== */
   function buildSyllableStrip(mode) {
     // mode: 'retry' | 'solved' | 'teacher'
+    el.beatRow.classList.add('hidden');
     el.syllableStrip.innerHTML = '';
     currentWord.syllables.forEach((syl, idx) => {
       if (idx > 0) {
@@ -389,6 +407,7 @@
         pulseChip(chip);
       }
     });
+    el.btnValmis.disabled = beats === 0;
   }
 
   function pulseChip(chip) {
@@ -450,32 +469,10 @@
 
     beats += 1;
     KirjainAudio.playSyllable(beats - 1);
-    renderBeatDots();
 
-    if (phase === 'retry') {
-      syncRetrySyllables();
-    }
-  }
-
-  function handleBeatDotTap(idx) {
-    if (phase !== 'solving' && phase !== 'retry') return;
-    const now = performance.now();
-    if (now - lastTapAt < TAP_DEBOUNCE_MS) return;
-    lastTapAt = now;
-
-    if (idx + 1 === beats) {
-      beats -= 1;
-      KirjainAudio.playSoftTap();
-    } else if (idx + 1 > beats) {
-      beats = idx + 1;
-      KirjainAudio.playSyllable(beats - 1);
+    if (phase === 'solving') {
+      renderEmergingBeats();
     } else {
-      beats = idx + 1;
-      KirjainAudio.playSoftTap();
-    }
-
-    renderBeatDots();
-    if (phase === 'retry') {
       syncRetrySyllables();
     }
   }
@@ -491,13 +488,13 @@
       const wasFirstTryCorrect = isExact && attempts === 1;
       completePlayerCard(wasFirstTryCorrect);
     } else {
-      // Zero-shame calm guided retry: reveal hyphenated syllables, reset dots to 0
+      // Zero-shame calm guided retry: transform in-place to hyphenated syllables, reset count to 0
       phase = 'retry';
       beats = 0;
       el.stageCard.classList.add('state-retry');
       KirjainAudio.playSoftTap();
       buildSyllableStrip('retry');
-      renderBeatDots();
+      syncRetrySyllables();
     }
   }
 
@@ -505,7 +502,7 @@
     phase = 'solved';
     beats = currentWord.syllables.length;
 
-    el.stageCard.classList.remove('state-retry');
+    el.stageCard.classList.remove('state-retry', 'state-teacher-focus');
     el.stageCard.classList.add('state-correct');
 
     buildSyllableStrip('solved');
@@ -529,6 +526,7 @@
     if (phase !== 'teacher-wait') return;
     phase = 'teacher-revealed';
 
+    el.stageCard.classList.add('state-teacher-focus');
     buildSyllableStrip('teacher');
     playCountUpReveal(currentWord, true);
 
@@ -559,10 +557,13 @@
       card.type = 'button';
       card.className = 'gallery-card';
       card.setAttribute('role', 'listitem');
+      const sylMarkup = word.syllables
+        .map((s, idx) => `${idx > 0 ? '<span>–</span>' : ''}<span class="gallery-syl" data-idx="${idx}">${s}</span>`)
+        .join('');
       card.innerHTML = `
         <span class="gallery-count">${word.syllables.length}</span>
         <img class="gallery-img" src="${KirjainArt.wordUrl(word.id)}" alt="" decoding="async" draggable="false" />
-        <span class="gallery-word">${word.syllables.join('–')}</span>
+        <span class="gallery-word">${sylMarkup}</span>
       `;
       card.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -577,11 +578,16 @@
 
   function playGalleryCard(cardEl, word) {
     clearPlaybackTimers();
-    el.galleryGrid.querySelectorAll('.gallery-card.playing').forEach(c => c.classList.remove('playing'));
+    el.galleryGrid.querySelectorAll('.gallery-card.playing').forEach(c => {
+      c.classList.remove('playing');
+      c.querySelectorAll('.gallery-syl.lit').forEach(s => s.classList.remove('lit'));
+    });
     cardEl.classList.add('playing');
+    const sylEls = cardEl.querySelectorAll('.gallery-syl');
 
     word.syllables.forEach((_, idx) => {
       const t = setTimeout(() => {
+        sylEls.forEach((s, i) => s.classList.toggle('lit', i === idx));
         KirjainAudio.playSyllable(idx);
       }, idx * GALLERY_BEAT_MS);
       playbackTimers.push(t);
@@ -589,30 +595,31 @@
 
     const endT = setTimeout(() => {
       cardEl.classList.remove('playing');
-    }, word.syllables.length * GALLERY_BEAT_MS + 300);
+      sylEls.forEach(s => s.classList.remove('lit'));
+    }, word.syllables.length * GALLERY_BEAT_MS + 260);
     playbackTimers.push(endT);
   }
 
   /* ========================================================================
-     EVENT WIRING (pointerdown on tactile pads, keyboard shortcuts for board)
+     EVENT WIRING (0ms pointerdown on tactile pads, keyboard shortcuts for board)
      ======================================================================== */
-  el.btnStart.addEventListener('click', startGame);
+  KirjainUI.bindFastTap(el.btnStart, startGame);
 
   el.btnTaputa.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     handleTaputa();
   });
 
-  el.btnValmis.addEventListener('click', handleValmis);
-  el.btnReplay.addEventListener('click', () => playCountUpReveal(currentWord, false));
-  el.btnNext.addEventListener('click', loadCurrentCard);
+  KirjainUI.bindFastTap(el.btnValmis, handleValmis);
+  KirjainUI.bindFastTap(el.btnReplay, () => playCountUpReveal(currentWord, false));
+  KirjainUI.bindFastTap(el.btnNext, loadCurrentCard);
 
-  el.btnGmReveal.addEventListener('click', handleTeacherReveal);
-  el.btnGmReplay.addEventListener('click', () => playCountUpReveal(currentWord, true));
-  el.btnGmNext.addEventListener('click', loadCurrentCard);
+  KirjainUI.bindFastTap(el.btnGmReveal, handleTeacherReveal);
+  KirjainUI.bindFastTap(el.btnGmReplay, () => playCountUpReveal(currentWord, true));
+  KirjainUI.bindFastTap(el.btnGmNext, loadCurrentCard);
 
-  el.btnEndSetup.addEventListener('click', returnToSetup);
-  el.btnEndAgain.addEventListener('click', startGame);
+  KirjainUI.bindFastTap(el.btnEndSetup, returnToSetup);
+  KirjainUI.bindFastTap(el.btnEndAgain, startGame);
 
   window.addEventListener('keydown', (e) => {
     if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
@@ -630,8 +637,8 @@
         e.preventDefault();
         beats -= 1;
         KirjainAudio.playSoftTap();
-        renderBeatDots();
-        if (phase === 'retry') syncRetrySyllables();
+        if (phase === 'solving') renderEmergingBeats();
+        else syncRetrySyllables();
       }
     } else if (phase === 'solved') {
       if (e.key === 'Enter' || e.code === 'Space') {

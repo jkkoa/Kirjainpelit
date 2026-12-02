@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#FAF8F3" />
+  <meta name="theme-color" content="#FAF7F0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Kirjainpelit" />
@@ -17,7 +17,7 @@
 </head>
 <body>
   <main class="screen hub-screen">
-    <div class="hub-shell">
+    <div class="hub-container">
       <header class="hub-header">
         <div class="hub-brand">
           <img class="hub-icon" src="./icons/icon-192.svg" alt="" decoding="sync" draggable="false" />
@@ -27,6 +27,12 @@
 
       <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli"></nav>
     </div>
+
+    <!-- Calm layered rolling hills (100% still) -->
+    <svg class="hub-horizon" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,78 C290,14 620,118 980,82 C1190,62 1340,34 1440,46 L1440,170 L0,170 Z" fill="var(--horizon-back)" />
+      <path d="M0,124 C340,76 740,146 1120,104 C1280,86 1380,94 1440,102 L1440,170 L0,170 Z" fill="var(--horizon-front)" />
+    </svg>
   </main>
 
   <script src="./shared/ui.js"></script>
@@ -37,9 +43,6 @@
 
       const grid = document.getElementById('hub-grid');
       const readyGames = (window.KIRJAIN_GAMES || []).filter(g => g.ready);
-      if (readyGames.length === 1) {
-        grid.classList.add('single-game');
-      }
 
       grid.innerHTML = readyGames.map(game => `
         <a class="game-tile" href="${game.href}">
