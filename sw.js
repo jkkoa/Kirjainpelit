@@ -2,7 +2,7 @@
  * Core app shell: Stale-While-Revalidate
  * Media (/img/ and /fonts/): Precached and served Cache-First
  */
-const CACHE_NAME = 'kirjainpelit-cache-v4';
+const CACHE_NAME = 'kirjainpelit-cache-v5';
 
 const CORE_ASSETS = [
   './',
