@@ -40,7 +40,7 @@ Sister app to **Matikkapelit**. Reference document for adding Finnish *esikoulu*
 New hub tiles and word illustrations match `img/tavutus-tile.webp` and `img/words/*.webp`:
 - Uniform thick dark-charcoal ink outline (`#2F3338`)
 - Flat muted warm Scandinavian gouache colors with minimal shading
-- Transparent `512x512` `.webp` for hub/setup tiles, clean `512x512` `.webp` for word cards (rendered with `mix-blend-mode: multiply` so white backgrounds blend seamlessly into tinted stage cards), zero text, zero cast ground shadow.
+- Transparent `512x512` `.webp` for hub/setup tiles, transparent `1024x1024` `.webp` for word cards, zero text, zero cast ground shadow.
 
 ## Shared Modules (`shared/`)
 
