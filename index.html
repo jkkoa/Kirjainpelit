@@ -28,7 +28,7 @@
       <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli"></nav>
     </div>
 
-    <!-- Calm layered rolling hills (100% still) -->
+    <!-- Calm layered horizon wave (100% still) -->
     <svg class="hub-horizon" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0,78 C290,14 620,118 980,82 C1190,62 1340,34 1440,46 L1440,170 L0,170 Z" fill="var(--horizon-back)" />
       <path d="M0,124 C340,76 740,146 1120,104 C1280,86 1380,94 1440,102 L1440,170 L0,170 Z" fill="var(--horizon-front)" />
@@ -36,6 +36,7 @@
   </main>
 
   <script src="./shared/ui.js"></script>
+  <script src="./shared/hub-icons.js"></script>
   <script src="./shared/games.js"></script>
   <script>
     (() => {
@@ -47,7 +48,7 @@
       grid.innerHTML = readyGames.map(game => `
         <a class="game-tile" href="${game.href}">
           <div class="game-tile-art">
-            <img src="${game.art}" alt="" decoding="sync" draggable="false" />
+            ${window.KirjainHubIcons.render(game.id)}
           </div>
           <h2 class="game-tile-title">${game.title}</h2>
         </a>

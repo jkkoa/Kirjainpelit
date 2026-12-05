@@ -13,7 +13,6 @@
   <link rel="apple-touch-icon" href="../../icons/icon-192.svg" />
   <link rel="preload" href="../../fonts/andika-regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../../fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="../../img/tavutus-tile.webp" as="image" type="image/webp" />
   <link rel="stylesheet" href="../../shared/style.css" />
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -26,9 +25,7 @@
           <a id="btn-setup-home" class="icon-btn" href="../../index.html" aria-label="Päävalikko"></a>
           <h1>Tavutus</h1>
         </div>
-        <div class="setup-aside-art">
-          <img src="../../img/tavutus-tile.webp" alt="" decoding="sync" draggable="false" />
-        </div>
+        <div id="setup-aside-art" class="setup-aside-art" aria-hidden="true"></div>
         <svg class="setup-aside-wave" viewBox="0 0 360 120" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0,62 C95,22 230,86 360,46 L360,120 L0,120 Z" fill="var(--horizon-back)" />
         </svg>
@@ -136,6 +133,7 @@
   </div>
 
   <script src="../../shared/ui.js"></script>
+  <script src="../../shared/hub-icons.js"></script>
   <script src="../../shared/audio.js"></script>
   <script src="../../shared/words.js"></script>
   <script src="../../shared/art.js"></script>
