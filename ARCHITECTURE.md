@@ -1,11 +1,11 @@
 # Kirjainpelit — Architecture & Style Guide
 
-Sister app to **Matikkapelit**. Reference document for adding Finnish *esikoulu* KÄTS mini-games (**Tavutus**, **Tavupalapeli**, **Puuttuva kirjain**, **Alku- ja loppuäänne**, etc.) while keeping both apps **cohesive siblings with distinct worlds**.
+Sister app to **Matikkapelit**. Reference document for adding Finnish *esikoulu* KÄTS mini-games (**Tavutus**, **Tavupalapeli**, **Puuttuva kirjain**, **Alku- ja loppuäänne**, etc.) while keeping both apps **cohesive, theme-neutral siblings** so games can be built fast and themed later if desired.
 
 **Sibling Light Worlds (Calm & Minimal):**
 - Both apps share **one identical palette file** (`shared/palette.css`) containing shared state colors plus explicit `[data-theme="warm"]` (Kirjainpelit) and `[data-theme="cool"]` (Matikkapelit) token sets.
-- **Kirjainpelit** (`data-theme="warm"`): Warm paper (`#FAF7F0` / `#EFE9DC`), warm espresso-charcoal ink & shadows (`#2B2622`), **terracotta** signature (`#B95A35`), solid-fill terracotta vector icon, left-aligned editorial Hub with portrait cards (soft `26px` / `20px` corners), calm layered **rolling hills** along the bottom horizon, and marimba rhythm.
-- **Matikkapelit** (`data-theme="cool"`): Cool lunar-mist (`#F4F7FA` / `#E4ECF4`), slate ink & shadows (`#1E293B`), **dusty violet** signature (`#6B5CA5`), solid-fill violet icon, matching left-aligned portrait-card Hub (crisper `20px` / `14px` observatory art windows), calm **curved lunar horizon** along the bottom, and silent spatial design.
+- **Kirjainpelit** (`data-theme="warm"`): Warm paper (`#FAF7F0` / `#EFE9DC`), warm espresso-charcoal ink & shadows (`#2B2622`), **terracotta** signature (`#B95A35`), solid-fill terracotta `ABC` icon, left-aligned editorial Hub with portrait cards (soft `26px` / `20px` corners), calm layered bottom horizon wave, and marimba rhythm.
+- **Matikkapelit** (`data-theme="cool"`): Cool mist (`#F4F7FA` / `#E4ECF4`), slate ink & shadows (`#1E293B`), **dusty violet** signature (`#6B5CA5`), solid-fill violet `123` icon, matching left-aligned portrait-card Hub (`20px` / `14px`), calm curved bottom horizon wave, and silent spatial design.
 
 ## Design Tokens (`shared/palette.css` + `shared/style.css`)
 
@@ -24,8 +24,8 @@ Sister app to **Matikkapelit**. Reference document for adding Finnish *esikoulu*
   - Radii: `--radius-card: 26px`, `--radius-art: 20px`, `--radius-btn: 16px`
   - Signature terracotta (solid icon, active setup pills, current progress dot, `.btn-brand`, drum pad, emerging beats — never a feedback state): `--brand: #B95A35`, `--brand-soft: #F7ECE7`, `--brand-deep: #944425`, `--brand-ink: #72341C`, `--brand-border`
 - **Layout & UX Standards (iPad Pro & 65" Clevertouch — mirrored in Matikkapelit)**:
-  - **Hub**: Left-aligned brand header + tall portrait cards (`ready: true` games only, zero `"Tulossa"` placeholders, zero subtitles) anchored by subtle 100%-still rolling hills at the bottom.
-  - **Split-panel Setup**: Left tinted aside (Home button, game title, large game illustration on a subtle bottom hill — zero helper sentences) + right white panel (1-word group labels, brand-tinted active pills, full-width 3D `.btn-brand` `Aloita`).
+  - **Hub**: Left-aligned brand header + tall portrait cards (`ready: true` games only, zero `"Tulossa"` placeholders, zero subtitles) anchored by a subtle 100%-still bottom horizon wave.
+  - **Split-panel Setup**: Left tinted aside (Home button, game title, large activity SVG on a subtle bottom wave — zero helper sentences) + right white panel (1-word group labels, brand-tinted active pills, full-width 3D `.btn-brand` `Aloita`).
   - **Minimum text**: Kid-facing gameplay buttons are **100% icon-only** (drum, checkmark, replay, arrow, sound, exit). Teacher chrome uses 1-word Finnish labels (`Aloita`, `Näytä`, `Lopeta?`, `Jatka`, `Lopeta`, `Asetukset`, `Uudestaan`). Zero praise copy.
   - **Emerging in-card beat tokens (`Tavutus`)**: Never pre-draw empty beat slots (avoids empty-slot completion bias and split attention), and never place dots above Finnish syllable letters (avoids diacritic collision with `Ä`/`Ö`). Beats appear one-by-one inside a fixed-height slot below the illustration and transform in-place into hyphenated syllable chips on retry/reveal.
   - **Unified tactile 3D keycaps**: Primary kid and action buttons use a physical `5–6px` bottom lip depressing to `2px` on `0ms` `pointerdown` (`KirjainUI.bindFastTap`).
@@ -35,12 +35,11 @@ Sister app to **Matikkapelit**. Reference document for adding Finnish *esikoulu*
   - **Hardware & a11y hygiene**: `height: 100vh;` before `height: 100dvh;`, zero page scroll, `touch-action: manipulation`, safe-area padding on all screens & modals, `@media (prefers-reduced-motion: reduce)`, keyboard shortcuts (`Space`/`Enter`/`Backspace`/`Escape`), pre-decoded `.webp` images (`shared/art.js`).
   - **Zero PII (*tietosuoja*)**: Never store student names, logins, analytics, or cross-session scores.
 
-## Storybook Artwork Style (`img/*.webp`)
+## Hub Activity Icons & Word Art (`shared/hub-icons.js` & `img/words/*.webp`)
 
-New hub tiles and word illustrations match `img/tavutus-tile.webp` and `img/words/*.webp`:
-- Uniform thick dark-charcoal ink outline (`#2F3338`)
-- Flat muted warm Scandinavian gouache colors with minimal shading
-- Transparent `512x512` `.webp` for hub/setup tiles, clean `512x512` `.webp` for word cards (rendered with `mix-blend-mode: multiply` so white backgrounds blend seamlessly into tinted stage cards), zero text, zero cast ground shadow.
+- **App Icon (`icons/icon-192.svg`, `icons/icon-512.svg`):** Terracotta rounded square (`#B95A35`) with playfully tilted authentic **SIL Andika Bold** `ABC` paths.
+- **Hub & Setup Activity Icon Rules (`shared/hub-icons.js`):** **Bold Solid Blocks** — solid `--brand` (`#B95A35`) rounded shapes with crisp white SIL Andika Bold glyphs/symbols directly showing what the child does in the game (e.g., `tavutus`: hyphenated `TA – VU` blocks). Strict rules: zero thin wireframe borders, zero decorative floating dots or dashed lines, vary posture/tilt naturally across icons rather than repeating one identical tilt.
+- **Word Card Illustrations (`img/words/*.webp`):** Uniform thick dark-charcoal ink outline (`#2F3338`), flat muted warm colors with crisp cel-shading, clean `512x512` `.webp` rendered with `mix-blend-mode: multiply`, zero text, zero cast ground shadow.
 
 ## Shared Modules (`shared/`)
 
@@ -49,6 +48,7 @@ New hub tiles and word illustrations match `img/tavutus-tile.webp` and `img/word
 | `shared/palette.css` | — | Canonical shared state colors plus warm (Kirjainpelit) and cool (Matikkapelit) theme tokens — keep byte-identical in both repos. |
 | `shared/style.css` | — | Imports `palette.css`; portrait hub, bottom horizon waves, split-panel setup, 3D tactile buttons, hoisted `.game-topbar`/`.progress-dots`, exit modal, end card, `prefers-reduced-motion`. |
 | `shared/ui.js` | `KirjainUI` | Shared SVG icons, 0ms `bindFastTap`, `renderProgressDots`, single-step exit modal wiring, SW registration. |
+| `shared/hub-icons.js` | `KirjainHubIcons` | Clean theme-neutral inline SVG activity icons for the hub and setup aside. |
 | `shared/audio.js` | `KirjainAudio` | Pre-rendered PCM Web Audio rising pentatonic marimba chimes + mute & lifecycle handling. |
 | `shared/words.js` | `KIRJAIN_WORDS` | Shared Finnish *esikoulu* syllable word deck (20 calibration words, expandable to 50–60). |
 | `shared/art.js` | `KirjainArt` | Pre-decoded `.webp` word image cache for zero pop-in card transitions. |
@@ -57,7 +57,7 @@ New hub tiles and word illustrations match `img/tavutus-tile.webp` and `img/word
 
 ## Adding a New Game Checklist
 
-1. Create `games/<id>/index.html` (with `<html lang="fi" data-theme="warm">`, font/tile preloads, split-panel `.setup-layout`, bottom `.game-horizon` wave, and `theme-color: #FAF7F0`), `style.css`, `app.js` linking `../../shared/style.css` and needed `../../shared/*.js`.
-2. Add a transparent `512x512` tile illustration `img/<id>-tile.webp` in matching Style B storybook style.
+1. Create `games/<id>/index.html` (with `<html lang="fi" data-theme="warm">`, font preloads, split-panel `.setup-layout`, `#setup-aside-art`, bottom `.game-horizon` wave, and `theme-color: #FAF7F0`), `style.css`, `app.js` linking `../../shared/style.css`, `../../shared/hub-icons.js`, and needed `../../shared/*.js`.
+2. Add a clean functional activity SVG icon for `<id>` in `shared/hub-icons.js` and inject it into `#setup-aside-art`.
 3. Add the game entry (`ready: true`) to `shared/games.js`.
-4. Add the new files (`./games/<id>/...` and `./img/<id>-tile.webp`) to `sw.js` and bump `CACHE_NAME`.
+4. Add the new files (`./games/<id>/...`) to `sw.js` and bump `CACHE_NAME`.

@@ -2,7 +2,7 @@
  * Core app shell: Stale-While-Revalidate
  * Media (/img/ and /fonts/): Precached and served Cache-First
  */
-const CACHE_NAME = 'kirjainpelit-cache-v4';
+const CACHE_NAME = 'kirjainpelit-cache-v5';
 
 const CORE_ASSETS = [
   './',
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   './shared/palette.css',
   './shared/style.css',
   './shared/ui.js',
+  './shared/hub-icons.js',
   './shared/audio.js',
   './shared/words.js',
   './shared/art.js',
@@ -27,7 +28,6 @@ const CORE_ASSETS = [
 const MEDIA_ASSETS = [
   './fonts/andika-regular.woff2',
   './fonts/andika-bold.woff2',
-  './img/tavutus-tile.webp',
   './img/words/banaani.webp',
   './img/words/helikopteri.webp',
   './img/words/jaateloauto.webp',

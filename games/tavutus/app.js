@@ -5,7 +5,7 @@
  * expanding-retrieval spaced review, Clevertouch Taulu mode, and 8-word gallery.
  */
 (() => {
-  const { KirjainUI, KirjainAudio, KirjainArt, KirjainScheduler } = window;
+  const { KirjainUI, KirjainHubIcons, KirjainAudio, KirjainArt, KirjainScheduler } = window;
   const ALL_WORDS = window.KIRJAIN_WORDS || [];
   const WORD_BY_ID = new Map(ALL_WORDS.map(w => [w.id, w]));
 
@@ -52,6 +52,7 @@
     setupScreen: document.getElementById('setup-screen'),
     gameScreen: document.getElementById('game-screen'),
     setupHome: document.getElementById('btn-setup-home'),
+    setupAsideArt: document.getElementById('setup-aside-art'),
     setupRound: document.getElementById('setup-round'),
     setupMode: document.getElementById('setup-mode'),
     setupAudio: document.getElementById('setup-audio'),
@@ -95,6 +96,9 @@
      STATIC ICONS & EXIT MODAL
      ======================================================================== */
   el.setupHome.innerHTML = KirjainUI.ICON_HOME;
+  if (el.setupAsideArt && KirjainHubIcons) {
+    el.setupAsideArt.innerHTML = KirjainHubIcons.render('tavutus');
+  }
   el.btnTaputa.innerHTML = KirjainUI.ICON_DRUM;
   el.btnValmis.innerHTML = KirjainUI.ICON_CHECK;
   el.btnReplay.innerHTML = KirjainUI.ICON_REPLAY;

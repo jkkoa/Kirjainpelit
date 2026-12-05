@@ -263,7 +263,8 @@ html, body {
   padding-top: 8px;
 }
 
-.setup-aside-art img {
+.setup-aside-art img,
+.setup-aside-art svg {
   width: clamp(150px, 22vh, 215px);
   height: clamp(150px, 22vh, 215px);
   object-fit: contain;
@@ -738,7 +739,8 @@ html, body {
     width: auto;
     padding-top: 0;
   }
-  .setup-aside-art img {
+  .setup-aside-art img,
+  .setup-aside-art svg {
     width: 68px;
     height: 68px;
   }
