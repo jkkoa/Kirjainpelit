@@ -2,7 +2,7 @@
  * Core app shell: Stale-While-Revalidate
  * Media (/img/ and /fonts/): Precached and served Cache-First
  */
-const CACHE_NAME = 'kirjainpelit-cache-v5';
+const CACHE_NAME = 'kirjainpelit-cache-v6';
 
 const CORE_ASSETS = [
   './',
@@ -28,26 +28,47 @@ const MEDIA_ASSETS = [
   './fonts/andika-regular.woff2',
   './fonts/andika-bold.woff2',
   './img/tavutus-tile.webp',
+  './img/words/aurinko.webp',
+  './img/words/auto.webp',
   './img/words/banaani.webp',
   './img/words/helikopteri.webp',
+  './img/words/hiiri.webp',
+  './img/words/jaa.webp',
+  './img/words/jaatelo.webp',
   './img/words/jaateloauto.webp',
+  './img/words/kala.webp',
   './img/words/kirahvi.webp',
   './img/words/kissa.webp',
   './img/words/kitara.webp',
   './img/words/koira.webp',
   './img/words/krokotiili.webp',
+  './img/words/kukka.webp',
   './img/words/kuu.webp',
+  './img/words/leipa.webp',
   './img/words/liikennevalot.webp',
   './img/words/lumiukko.webp',
   './img/words/luu.webp',
+  './img/words/mansikka.webp',
+  './img/words/muki.webp',
+  './img/words/nalle.webp',
+  './img/words/nappi.webp',
   './img/words/omena.webp',
+  './img/words/pallo.webp',
   './img/words/paloauto.webp',
   './img/words/perhonen.webp',
   './img/words/pilvi.webp',
   './img/words/puu.webp',
+  './img/words/reppu.webp',
   './img/words/sateenvarjo.webp',
+  './img/words/sieni.webp',
   './img/words/sukka.webp',
-  './img/words/vene.webp'
+  './img/words/suu.webp',
+  './img/words/tahti.webp',
+  './img/words/talo.webp',
+  './img/words/tie.webp',
+  './img/words/uuni.webp',
+  './img/words/vene.webp',
+  './img/words/vyo.webp'
 ];
 
 self.addEventListener('install', event => {

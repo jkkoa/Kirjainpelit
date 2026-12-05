@@ -40,7 +40,7 @@ Sister app to **Matikkapelit**. Reference document for adding Finnish *esikoulu*
 New hub tiles and word illustrations match `img/tavutus-tile.webp` and `img/words/*.webp`:
 - Uniform thick dark-charcoal ink outline (`#2F3338`)
 - Flat muted warm Scandinavian gouache colors with minimal shading
-- Transparent `512x512` `.webp` for hub/setup tiles, transparent `1024x1024` `.webp` for word cards, zero text, zero cast ground shadow.
+- Transparent `512x512` `.webp` for hub/setup tiles, transparent `500x500`–`1024x1024` `.webp` for word cards, zero text, zero cast ground shadow.
 
 ## Shared Modules (`shared/`)
 
@@ -50,7 +50,7 @@ New hub tiles and word illustrations match `img/tavutus-tile.webp` and `img/word
 | `shared/style.css` | — | Imports `palette.css`; portrait hub, bottom horizon waves, split-panel setup, 3D tactile buttons, hoisted `.game-topbar`/`.progress-dots`, exit modal, end card, `prefers-reduced-motion`. |
 | `shared/ui.js` | `KirjainUI` | Shared SVG icons, 0ms `bindFastTap`, `renderProgressDots`, single-step exit modal wiring, SW registration. |
 | `shared/audio.js` | `KirjainAudio` | Pre-rendered PCM Web Audio rising pentatonic marimba chimes + mute & lifecycle handling. |
-| `shared/words.js` | `KIRJAIN_WORDS` | Shared Finnish *esikoulu* syllable word deck (20 calibration words, expandable to 50–60). |
+| `shared/words.js` | `KIRJAIN_WORDS` | Shared Finnish *esikoulu* syllable word deck (41 words, expanding to 60). |
 | `shared/art.js` | `KirjainArt` | Pre-decoded `.webp` word image cache for zero pop-in card transitions. |
 | `shared/scheduler.js` | `KirjainScheduler` | Zero-PII within-session expanding-retrieval queue + open-ended `Vapaa` mode stream. |
 | `shared/games.js` | `KIRJAIN_GAMES` | Plug-in registry rendered by root `index.html`. |
