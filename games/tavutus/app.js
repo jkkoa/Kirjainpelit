@@ -96,6 +96,7 @@
      STATIC ICONS & EXIT MODAL
      ======================================================================== */
   el.setupHome.innerHTML = KirjainUI.ICON_HOME;
+  KirjainUI.bindFastLink(el.setupHome);
   if (el.setupAsideArt && KirjainHubIcons) {
     el.setupAsideArt.innerHTML = KirjainHubIcons.render('tavutus');
   }
@@ -206,9 +207,12 @@
   let attempts = 0;
   let phase = 'setup'; // 'setup' | 'solving' | 'retry' | 'solved' | 'teacher-wait' | 'teacher-revealed' | 'end'
   let lastTapAt = 0;
+  let taputaPressTimer = 0;
   let playbackTimers = [];
   let solvedWords = [];
   let cardRenderToken = 0;
+  let currentSyllableChips = [];
+  const reducedMotionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function clearPlaybackTimers() {
     playbackTimers.forEach(t => clearTimeout(t));
@@ -226,9 +230,6 @@
 
     const roundCfg = ROUNDS.find(r => r.id === config.roundId) || ROUNDS[0];
     const isTeacher = config.modeId === 'teacher';
-
-    // Warm bitmap decode cache in the background for zero pop-in
-    KirjainArt.preloadWords(ALL_WORDS);
 
     session = KirjainScheduler.createSession({
       pool: ALL_WORDS.map(w => w.id),
@@ -248,6 +249,9 @@
     el.gameScreen.classList.remove('hidden');
 
     loadCurrentCard();
+
+    // Trickle-decode remaining word illustrations during idle time (zero start spike)
+    KirjainArt.preloadIdle(ALL_WORDS);
   }
 
   function returnToSetup() {
@@ -328,21 +332,29 @@
     el.revealBadge.classList.add('hidden');
     el.revealBadge.classList.remove('teacher', 'tick');
     el.revealBadge.textContent = '';
-    el.beatRow.innerHTML = '';
+    el.beatRow.textContent = '';
     el.syllableStrip.classList.add('hidden');
-    el.syllableStrip.innerHTML = '';
+    el.syllableStrip.textContent = '';
+    currentSyllableChips = [];
 
-    // Swap image only once decoded in memory
+    // Swap image immediately if already decoded, otherwise decode before reveal
     const token = ++cardRenderToken;
-    el.wordImg.classList.add('is-swapping');
-    KirjainArt.preloadOne(currentWord.id).then(({ url }) => {
-      if (token !== cardRenderToken) return;
-      el.wordImg.src = url;
-      el.wordImg.alt = currentWord.syllables.join('').toLowerCase();
-      requestAnimationFrame(() => {
-        el.wordImg.classList.remove('is-swapping');
+    const altText = currentWord.syllables.join('').toLowerCase();
+    if (KirjainArt.isDecoded(currentWord.id)) {
+      el.wordImg.classList.remove('is-swapping');
+      el.wordImg.src = KirjainArt.wordUrl(currentWord.id);
+      el.wordImg.alt = altText;
+    } else {
+      el.wordImg.classList.add('is-swapping');
+      KirjainArt.preloadOne(currentWord.id).then(({ url }) => {
+        if (token !== cardRenderToken) return;
+        el.wordImg.src = url;
+        el.wordImg.alt = altText;
+        requestAnimationFrame(() => {
+          if (token === cardRenderToken) el.wordImg.classList.remove('is-swapping');
+        });
       });
-    });
+    }
 
     // Preload next word ahead of time
     const nextEntry = session.peekNext();
@@ -373,24 +385,23 @@
   function buildSyllableStrip(mode) {
     // mode: 'retry' | 'solved' | 'teacher'
     el.beatRow.classList.add('hidden');
-    el.syllableStrip.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    const chips = [];
+
     currentWord.syllables.forEach((syl, idx) => {
       if (idx > 0) {
         const hyp = document.createElement('span');
         hyp.className = 'syl-hyphen';
         hyp.textContent = '–';
         hyp.setAttribute('aria-hidden', 'true');
-        el.syllableStrip.appendChild(hyp);
+        frag.appendChild(hyp);
       }
 
       const chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = 'syl-chip';
+      chip.className = mode === 'solved' || mode === 'teacher' ? 'syl-chip pending' : 'syl-chip';
       chip.textContent = syl;
       chip.dataset.idx = String(idx);
-      if (mode === 'solved' || mode === 'teacher') {
-        chip.classList.add('pending');
-      }
 
       chip.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -398,25 +409,39 @@
         pulseChip(chip);
       });
 
-      el.syllableStrip.appendChild(chip);
+      chips.push(chip);
+      frag.appendChild(chip);
     });
+
+    currentSyllableChips = chips;
+    el.syllableStrip.replaceChildren(frag);
     el.syllableStrip.classList.remove('hidden');
   }
 
   function syncRetrySyllables() {
-    const chips = el.syllableStrip.querySelectorAll('.syl-chip');
-    chips.forEach((chip, idx) => {
+    for (let idx = 0; idx < currentSyllableChips.length; idx++) {
+      const chip = currentSyllableChips[idx];
       chip.classList.toggle('lit', idx < beats);
       if (idx === beats - 1) {
         pulseChip(chip);
       }
-    });
+    }
     el.btnValmis.disabled = beats === 0;
   }
 
   function pulseChip(chip) {
-    chip.classList.remove('pulse');
-    void chip.offsetWidth;
+    if (reducedMotionQuery && reducedMotionQuery.matches) return;
+    if (typeof chip.animate === 'function') {
+      chip.animate(
+        [
+          { transform: 'scale(1)' },
+          { transform: 'scale(1.11)', offset: 0.4 },
+          { transform: 'scale(1)' }
+        ],
+        { duration: CHIP_PULSE_MS, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+      return;
+    }
     chip.classList.add('pulse');
     const t = setTimeout(() => chip.classList.remove('pulse'), CHIP_PULSE_MS);
     playbackTimers.push(t);
@@ -424,22 +449,31 @@
 
   function tickBadge(num, isTeacher) {
     el.revealBadge.textContent = String(num);
-    el.revealBadge.classList.remove('hidden', 'tick');
+    el.revealBadge.classList.remove('hidden');
     el.revealBadge.classList.toggle('teacher', isTeacher);
-    void el.revealBadge.offsetWidth;
-    el.revealBadge.classList.add('tick');
+    if (reducedMotionQuery && reducedMotionQuery.matches) return;
+    if (typeof el.revealBadge.animate === 'function') {
+      el.revealBadge.animate(
+        [
+          { transform: 'scale(0.84)' },
+          { transform: 'scale(1.12)', offset: 0.45 },
+          { transform: 'scale(1)' }
+        ],
+        { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
   }
 
   function playCountUpReveal(word = currentWord, isTeacher = false) {
     clearPlaybackTimers();
-    const chips = el.syllableStrip.querySelectorAll('.syl-chip');
+    const chips = currentSyllableChips;
     const activeCls = isTeacher ? 'teacher-lit' : 'solved';
 
     // Reset all chips to pending before stepping through 1 -> N slowly
-    chips.forEach(chip => {
-      chip.classList.remove('solved', 'teacher-lit', 'lit', 'pulse');
-      chip.classList.add('pending');
-    });
+    for (let i = 0; i < chips.length; i++) {
+      chips[i].classList.remove('solved', 'teacher-lit', 'lit', 'pulse');
+      chips[i].classList.add('pending');
+    }
 
     word.syllables.forEach((_, idx) => {
       const t = setTimeout(() => {
@@ -468,8 +502,9 @@
 
     if (beats >= MAX_BEATS) return;
 
+    clearTimeout(taputaPressTimer);
     el.btnTaputa.classList.add('pressed');
-    setTimeout(() => el.btnTaputa.classList.remove('pressed'), 95);
+    taputaPressTimer = setTimeout(() => el.btnTaputa.classList.remove('pressed'), 95);
 
     beats += 1;
     KirjainAudio.playSyllable(beats - 1);
@@ -553,7 +588,7 @@
     clearPlaybackTimers();
     phase = 'end';
 
-    el.galleryGrid.innerHTML = '';
+    const frag = document.createDocumentFragment();
     const displayWords = solvedWords.slice(0, ROUND_LENGTH);
 
     displayWords.forEach(word => {
@@ -573,9 +608,10 @@
         e.preventDefault();
         playGalleryCard(card, word);
       });
-      el.galleryGrid.appendChild(card);
+      frag.appendChild(card);
     });
 
+    el.galleryGrid.replaceChildren(frag);
     el.endScreen.classList.remove('hidden');
     KirjainAudio.playRoundComplete();
   }
