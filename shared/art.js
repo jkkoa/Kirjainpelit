@@ -4,9 +4,15 @@
  */
 window.KirjainArt = (() => {
   const decodedCache = new Map();
+  const decodedUrls = new Set();
+  const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 32));
 
   function wordUrl(wordId, basePath = '../../img/words/') {
     return `${basePath}${wordId}.webp`;
+  }
+
+  function isDecoded(wordId, basePath = '../../img/words/') {
+    return decodedUrls.has(wordUrl(wordId, basePath));
   }
 
   function preloadOne(wordId, basePath = '../../img/words/') {
@@ -20,7 +26,10 @@ window.KirjainArt = (() => {
       img.decoding = 'async';
       img.src = url;
 
-      const done = () => resolve({ url, img });
+      const done = () => {
+        decodedUrls.add(url);
+        resolve({ url, img });
+      };
       if (typeof img.decode === 'function') {
         img.decode().then(done).catch(done);
       } else {
@@ -34,12 +43,28 @@ window.KirjainArt = (() => {
   }
 
   function preloadWords(words, basePath = '../../img/words/') {
-    return Promise.all(words.map(w => preloadOne(w.id, basePath)));
+    return Promise.all(words.map(w => preloadOne(typeof w === 'string' ? w : w.id, basePath)));
+  }
+
+  function preloadIdle(words, basePath = '../../img/words/') {
+    const ids = words.map(w => (typeof w === 'string' ? w : w.id));
+    let i = 0;
+    function step() {
+      while (i < ids.length && isDecoded(ids[i], basePath)) i += 1;
+      if (i >= ids.length) return;
+      const id = ids[i++];
+      preloadOne(id, basePath).then(() => {
+        if (i < ids.length) scheduleIdle(step);
+      });
+    }
+    scheduleIdle(step);
   }
 
   return {
     wordUrl,
+    isDecoded,
     preloadOne,
-    preloadWords
+    preloadWords,
+    preloadIdle
   };
 })();
