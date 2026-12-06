@@ -87,6 +87,7 @@
     btnModalConfirm: document.getElementById('btn-modal-confirm'),
 
     endScreen: document.getElementById('end-screen'),
+    endArtBadge: document.getElementById('end-art-badge'),
     galleryGrid: document.getElementById('gallery-grid'),
     btnEndSetup: document.getElementById('btn-end-setup'),
     btnEndAgain: document.getElementById('btn-end-again')
@@ -106,6 +107,7 @@
   el.btnNext.innerHTML = KirjainUI.ICON_ARROW_RIGHT;
   el.btnGmReplay.innerHTML = KirjainUI.ICON_REPLAY;
   el.btnGmNext.innerHTML = KirjainUI.ICON_ARROW_RIGHT;
+  if (el.endArtBadge) el.endArtBadge.innerHTML = KirjainUI.END_BADGE;
 
   function syncSoundButton() {
     const muted = KirjainAudio.isMuted();

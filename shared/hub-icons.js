@@ -1,6 +1,6 @@
 /* Kirjainpelit — Hub & Setup Activity Icons (Bold Solid Blocks)
  * Style rules:
- * - Solid --brand (#B95A35) rounded blocks with crisp white SIL Andika Bold glyphs/symbols.
+ * - Solid --brand rounded blocks with crisp white SIL Andika Bold glyphs/symbols.
  * - Zero thin wireframe borders, zero decorative floating dots or dashed lines.
  * - Vary tilt/posture naturally across games rather than repeating one identical tilt.
  */
@@ -22,15 +22,15 @@ window.KirjainHubIcons = (() => {
     tavutus: `
       <svg class="hub-svg hub-svg--tavutus" viewBox="0 0 120 120" aria-hidden="true">
         <g transform="rotate(-5 28 62)">
-          <rect x="7" y="40" width="42" height="42" rx="12" fill="#B95A35" />
-          ${glyph('T', 20, 61, 20)}
-          ${glyph('A', 36.5, 61, 20)}
+          <rect x="7" y="40" width="42" height="42" rx="12" fill="var(--brand)" />
+          ${glyph('T', 19.6, 61, 18)}
+          ${glyph('A', 35.4, 61, 18)}
         </g>
-        <rect x="54.5" y="58.4" width="11" height="3.2" rx="1.6" fill="#944425" />
+        <rect x="54.5" y="58.4" width="11" height="3.2" rx="1.6" fill="var(--brand-deep)" />
         <g transform="rotate(4 92 58)">
-          <rect x="71" y="37" width="42" height="42" rx="12" fill="#B95A35" />
-          ${glyph('V', 84, 58, 20)}
-          ${glyph('U', 100.5, 58, 20)}
+          <rect x="71" y="37" width="42" height="42" rx="12" fill="var(--brand)" />
+          ${glyph('V', 83.6, 58, 18)}
+          ${glyph('U', 101.8, 58, 18)}
         </g>
       </svg>`
   };

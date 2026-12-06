@@ -42,8 +42,8 @@
       <div class="setup-panel">
         <div class="setup-groups">
           <div class="setup-group">
-            <span class="setup-label">Tila</span>
-            <div id="setup-mode" class="seg-row" role="group" aria-label="Tila"></div>
+            <span class="setup-label">Kierros</span>
+            <div id="setup-round" class="seg-row" role="group" aria-label="Kierros"></div>
           </div>
 
           <div class="setup-group">
@@ -52,8 +52,8 @@
           </div>
 
           <div class="setup-group">
-            <span class="setup-label">Kierros</span>
-            <div id="setup-round" class="seg-row" role="group" aria-label="Kierros"></div>
+            <span class="setup-label">Tila</span>
+            <div id="setup-mode" class="seg-row" role="group" aria-label="Tila"></div>
           </div>
         </div>
 
@@ -65,7 +65,7 @@
   </main>
 
   <!-- GAME SCREEN -->
-  <main id="game-screen" class="screen tavutus-screen hidden">
+  <main id="game-screen" class="screen game-screen tavutus-screen hidden">
     <header class="game-topbar">
       <div id="progress-dots" class="progress-dots" aria-label="Edistyminen"></div>
       <div class="topbar-tools">
@@ -74,43 +74,45 @@
       </div>
     </header>
 
-    <section class="stage-zone">
-      <div id="stage-card" class="stage-card">
-        <div class="word-art-wrap">
-          <img id="word-img" class="word-img" src="" alt="" decoding="async" draggable="false" />
+    <div class="play-cluster stage-sm">
+      <section class="stage-zone">
+        <div id="stage-card" class="stage-card">
+          <div class="word-art-wrap">
+            <img id="word-img" class="word-img" src="" alt="" decoding="async" draggable="false" />
+          </div>
+          <div id="reveal-badge" class="reveal-badge hidden" aria-live="polite"></div>
+
+          <!-- FIXED-HEIGHT IN-CARD SLOT: Emerging beats -> morph in-place to syllable chips -->
+          <div class="stage-strip-slot">
+            <div id="beat-row" class="beat-row" role="group" aria-label="Taputukset"></div>
+            <div id="syllable-strip" class="syllable-strip hidden" role="group" aria-label="Tavut"></div>
+          </div>
         </div>
-        <div id="reveal-badge" class="reveal-badge hidden" aria-live="polite"></div>
+      </section>
 
-        <!-- FIXED-HEIGHT IN-CARD SLOT: Emerging beats -> morph in-place to syllable chips -->
-        <div class="stage-strip-slot">
-          <div id="beat-row" class="beat-row" role="group" aria-label="Taputukset"></div>
-          <div id="syllable-strip" class="syllable-strip hidden" role="group" aria-label="Tavut"></div>
+      <section class="answer-dock">
+        <!-- IPAD BEAT-TAPPING DOCK (100% icon-only for pre-readers) -->
+        <div id="tap-dock" class="tap-dock">
+          <div class="tap-actions">
+            <button id="btn-taputa" type="button" class="btn-taputa" aria-label="Taputa"></button>
+            <button id="btn-valmis" type="button" class="btn-primary btn-valmis" aria-label="Valmis" disabled></button>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <section class="answer-dock">
-      <!-- IPAD BEAT-TAPPING DOCK (100% icon-only for pre-readers) -->
-      <div id="tap-dock" class="tap-dock">
-        <div class="tap-actions">
-          <button id="btn-taputa" type="button" class="btn-taputa" aria-label="Taputa"></button>
-          <button id="btn-valmis" type="button" class="btn-primary btn-valmis" aria-label="Valmis" disabled></button>
+        <!-- IPAD NEXT BAR (100% icon-only) -->
+        <div id="next-bar" class="dock-action-bar hidden">
+          <button id="btn-replay" type="button" class="btn-secondary btn-dock-icon" aria-label="Toista rytmi"></button>
+          <button id="btn-next" type="button" class="btn-next" aria-label="Seuraava"></button>
         </div>
-      </div>
 
-      <!-- IPAD NEXT BAR (100% icon-only) -->
-      <div id="next-bar" class="dock-action-bar hidden">
-        <button id="btn-replay" type="button" class="btn-secondary btn-dock-icon" aria-label="Toista rytmi"></button>
-        <button id="btn-next" type="button" class="btn-next" aria-label="Seuraava"></button>
-      </div>
-
-      <!-- TAULU / GAME MASTER DOCK (Teacher blue + Sage next) -->
-      <div id="teacher-bar" class="dock-action-bar hidden">
-        <button id="btn-gm-reveal" type="button" class="btn-teacher">Näytä</button>
-        <button id="btn-gm-replay" type="button" class="btn-teacher-soft btn-dock-icon hidden" aria-label="Toista rytmi"></button>
-        <button id="btn-gm-next" type="button" class="btn-next hidden" aria-label="Seuraava"></button>
-      </div>
-    </section>
+        <!-- TAULU / GAME MASTER DOCK (Teacher blue + Sage next) -->
+        <div id="teacher-bar" class="dock-action-bar hidden">
+          <button id="btn-gm-reveal" type="button" class="btn-teacher">Näytä</button>
+          <button id="btn-gm-replay" type="button" class="btn-teacher-soft btn-dock-icon hidden" aria-label="Toista rytmi"></button>
+          <button id="btn-gm-next" type="button" class="btn-next hidden" aria-label="Seuraava"></button>
+        </div>
+      </section>
+    </div>
 
     <!-- Gentle warm horizon wave cradling the dock (100% still) -->
     <svg class="game-horizon" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
@@ -132,6 +134,9 @@
   <!-- END OF ROUND 8-WORD GALLERY (Zero praise text) -->
   <div id="end-screen" class="end-backdrop hidden" role="dialog" aria-modal="true" aria-label="Kierros valmis">
     <div class="end-card end-gallery-card">
+      <div class="end-art end-art--compact">
+        <div id="end-art-badge" class="end-art-badge" aria-hidden="true"></div>
+      </div>
       <div id="gallery-grid" class="gallery-grid" role="list"></div>
       <div class="end-actions">
         <button id="btn-end-setup" type="button" class="btn-secondary">Asetukset</button>
