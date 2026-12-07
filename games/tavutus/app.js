@@ -64,6 +64,7 @@
 
     stageCard: document.getElementById('stage-card'),
     wordImg: document.getElementById('word-img'),
+    stripSlot: document.querySelector('.stage-strip-slot'),
     revealBadge: document.getElementById('reveal-badge'),
     beatRow: document.getElementById('beat-row'),
     syllableStrip: document.getElementById('syllable-strip'),
@@ -309,7 +310,7 @@
   /* ========================================================================
      CARD RENDERING & ZERO POP-IN IMAGE SWAP
      ======================================================================== */
-  function loadCurrentCard() {
+  function loadCurrentCard(animate = false) {
     clearPlaybackTimers();
     if (!session || session.isDone()) {
       showEndGallery();
@@ -326,6 +327,12 @@
 
     renderProgressDots();
 
+    // Fade-through: snapshot the solved card (image + syllable chips) before resetting it.
+    // The strip commits now; the image commits once its art is decoded (zero pop-in).
+    el.wordImg.style.removeProperty('visibility');
+    const imgSwap = KirjainUI.beginSwap(el.wordImg, { animate });
+    const stripSwap = KirjainUI.beginSwap(el.stripSlot, { animate });
+
     // Reset stage visuals
     el.stageCard.classList.remove('state-correct', 'state-retry', 'state-teacher-focus');
     el.revealBadge.classList.add('hidden');
@@ -335,21 +342,23 @@
     el.syllableStrip.classList.add('hidden');
     el.syllableStrip.textContent = '';
     currentSyllableChips = [];
+    stripSwap.commit();
 
-    // Swap image smoothly (double-rAF reveal when pre-decoded; decode before reveal otherwise)
     const token = ++cardRenderToken;
     const altText = currentWord.syllables.join('').toLowerCase();
     if (KirjainArt.isDecoded(currentWord.id)) {
       el.wordImg.src = KirjainArt.wordUrl(currentWord.id);
       el.wordImg.alt = altText;
-      KirjainUI.triggerSwap(el.wordImg);
+      imgSwap.commit();
     } else {
-      el.wordImg.classList.add('is-swapping');
+      // Never show a stale word while the new art decodes
+      if (!animate) el.wordImg.style.visibility = 'hidden';
       KirjainArt.preloadOne(currentWord.id).then(({ url }) => {
         if (token !== cardRenderToken) return;
         el.wordImg.src = url;
         el.wordImg.alt = altText;
-        KirjainUI.triggerSwap(el.wordImg);
+        el.wordImg.style.removeProperty('visibility');
+        imgSwap.commit();
       });
     }
 
@@ -637,11 +646,12 @@
 
   KirjainUI.bindFastTap(el.btnValmis, handleValmis);
   KirjainUI.bindFastTap(el.btnReplay, () => playCountUpReveal(currentWord, false));
-  KirjainUI.bindFastTap(el.btnNext, loadCurrentCard);
+  const goToNextCard = () => loadCurrentCard(true);
+  KirjainUI.bindFastTap(el.btnNext, goToNextCard);
 
   KirjainUI.bindFastTap(el.btnGmReveal, handleTeacherReveal);
   KirjainUI.bindFastTap(el.btnGmReplay, () => playCountUpReveal(currentWord, true));
-  KirjainUI.bindFastTap(el.btnGmNext, loadCurrentCard);
+  KirjainUI.bindFastTap(el.btnGmNext, goToNextCard);
 
   KirjainUI.bindFastTap(el.btnEndSetup, returnToSetup);
   KirjainUI.bindFastTap(el.btnEndAgain, startGame);
@@ -668,7 +678,7 @@
     } else if (phase === 'solved') {
       if (e.key === 'Enter' || e.code === 'Space') {
         e.preventDefault();
-        loadCurrentCard();
+        goToNextCard();
       }
     } else if (phase === 'teacher-wait') {
       if (e.key === 'Enter' || e.code === 'Space') {
@@ -678,7 +688,7 @@
     } else if (phase === 'teacher-revealed') {
       if (e.key === 'Enter' || e.code === 'Space') {
         e.preventDefault();
-        loadCurrentCard();
+        goToNextCard();
       }
     }
   });
