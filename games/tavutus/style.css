@@ -23,12 +23,12 @@
   display: block;
   pointer-events: none;
   mix-blend-mode: multiply;
-  transition: opacity 150ms ease, transform 170ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 150ms ease, transform 170ms var(--ease-out);
 }
 
 .word-img.is-swapping {
   opacity: 0;
-  transform: translateY(6px);
+  transform: translate3d(0, 6px, 0);
 }
 
 /* FIXED-HEIGHT IN-CARD SLOT (Zero jump between empty -> emerging beats -> syllable chips) */
@@ -72,11 +72,14 @@
   cursor: pointer;
   padding: 0;
   box-shadow: var(--shadow-btn);
-  animation: beatPop 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  transition: transform 100ms ease;
+  animation: beatPop 170ms var(--ease-out) backwards;
+  transition: transform var(--dur-press-out) var(--ease-out);
 }
 
-.beat-dot:active {
+.beat-dot:active,
+.beat-dot.pressed {
+  transition-duration: var(--dur-press-in);
+  transition-timing-function: var(--ease-press);
   transform: scale(0.9);
 }
 
@@ -103,23 +106,7 @@
 
 /* REVEAL NUMERAL BADGE ANIMATION (Live count-up synced with syllable chimes) */
 .tavutus-screen .reveal-badge {
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.reveal-badge.tick {
-  animation: badgeTick 340ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes badgeTick {
-  0% {
-    transform: scale(0.84);
-  }
-  45% {
-    transform: scale(1.12);
-  }
-  100% {
-    transform: scale(1);
-  }
+  transition: transform 200ms var(--ease-out);
 }
 
 /* HYPHENATED SYLLABLE STRIP (Replaces beats in-place on retry, solve, or Taulu Näytä) */
@@ -131,17 +118,17 @@
   gap: clamp(5px, 0.8vw, 10px);
   flex-shrink: 0;
   padding: 6px 8px;
-  animation: stripEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: stripEnter 200ms var(--ease-out) backwards;
 }
 
 @keyframes stripEnter {
   from {
     opacity: 0;
-    transform: translateY(5px);
+    transform: translate3d(0, 5px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -169,15 +156,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+  transition: transform 240ms var(--ease-out),
               background-color 220ms ease,
               border-color 220ms ease,
               color 220ms ease,
-              opacity 220ms ease,
-              box-shadow 220ms ease;
+              opacity 220ms ease;
 }
 
-.syl-chip:active {
+.syl-chip:active,
+.syl-chip.pressed {
+  transition-duration: var(--dur-press-in), 80ms, 80ms, 80ms, 80ms;
+  transition-timing-function: var(--ease-press), ease, ease, ease, ease;
   transform: scale(0.95);
 }
 
@@ -250,7 +239,7 @@
   align-items: center;
   justify-content: center;
   box-shadow: 0 var(--lip-lg) 0 0 var(--brand-deep), var(--shadow-card);
-  transition: transform 75ms ease, background-color 110ms ease;
+  transition: transform var(--dur-press-out) var(--ease-out), background-color 110ms ease;
 }
 
 .btn-taputa svg {
@@ -263,8 +252,10 @@
   stroke-linejoin: round;
 }
 
-.btn-taputa:active,
-.btn-taputa.pressed {
+.btn-taputa:active:not(:disabled),
+.btn-taputa.pressed:not(:disabled) {
+  transition-duration: var(--dur-press-in), 80ms;
+  transition-timing-function: var(--ease-press), ease;
   transform: translate3d(0, var(--lip-lg), 0);
   box-shadow: 0 0 0 0 var(--brand-deep);
   background: var(--brand-deep);
@@ -348,12 +339,15 @@
   color: var(--ink);
   isolation: isolate;
   contain: layout style;
-  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1),
+  transition: transform var(--dur-press-out) var(--ease-out),
               border-color 150ms ease,
               background-color 150ms ease;
 }
 
-.gallery-card:active {
+.gallery-card:active,
+.gallery-card.pressed {
+  transition-duration: var(--dur-press-in), 80ms, 80ms;
+  transition-timing-function: var(--ease-press), ease, ease;
   transform: scale(0.96);
 }
 
