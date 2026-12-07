@@ -124,7 +124,7 @@
     syncSoundButton();
   });
 
-  KirjainUI.wireExitModal({
+  const exitModalCtrl = KirjainUI.wireExitModal({
     triggerBtn: el.btnExit,
     modal: el.exitModal,
     cancelBtn: el.btnModalCancel,
@@ -209,7 +209,6 @@
   let attempts = 0;
   let phase = 'setup'; // 'setup' | 'solving' | 'retry' | 'solved' | 'teacher-wait' | 'teacher-revealed' | 'end'
   let lastTapAt = 0;
-  let taputaPressTimer = 0;
   let playbackTimers = [];
   let solvedWords = [];
   let cardRenderToken = 0;
@@ -261,6 +260,7 @@
     phase = 'setup';
     el.endScreen.classList.add('hidden');
     el.gameScreen.classList.add('hidden');
+    el.setupScreen.classList.add('is-returning');
     el.setupScreen.classList.remove('hidden');
   }
 
@@ -283,10 +283,7 @@
         dot.type = 'button';
         dot.className = 'beat-dot';
         dot.setAttribute('aria-label', `${idx + 1}`);
-        dot.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          handleBeatDotUndo(idx);
-        });
+        KirjainUI.bindFastTap(dot, () => handleBeatDotUndo(idx));
         el.beatRow.appendChild(dot);
       }
       while (el.beatRow.children.length > beats) {
@@ -332,29 +329,27 @@
     // Reset stage visuals
     el.stageCard.classList.remove('state-correct', 'state-retry', 'state-teacher-focus');
     el.revealBadge.classList.add('hidden');
-    el.revealBadge.classList.remove('teacher', 'tick');
+    el.revealBadge.classList.remove('teacher');
     el.revealBadge.textContent = '';
     el.beatRow.textContent = '';
     el.syllableStrip.classList.add('hidden');
     el.syllableStrip.textContent = '';
     currentSyllableChips = [];
 
-    // Swap image immediately if already decoded, otherwise decode before reveal
+    // Swap image smoothly (double-rAF reveal when pre-decoded; decode before reveal otherwise)
     const token = ++cardRenderToken;
     const altText = currentWord.syllables.join('').toLowerCase();
     if (KirjainArt.isDecoded(currentWord.id)) {
-      el.wordImg.classList.remove('is-swapping');
       el.wordImg.src = KirjainArt.wordUrl(currentWord.id);
       el.wordImg.alt = altText;
+      KirjainUI.triggerSwap(el.wordImg);
     } else {
       el.wordImg.classList.add('is-swapping');
       KirjainArt.preloadOne(currentWord.id).then(({ url }) => {
         if (token !== cardRenderToken) return;
         el.wordImg.src = url;
         el.wordImg.alt = altText;
-        requestAnimationFrame(() => {
-          if (token === cardRenderToken) el.wordImg.classList.remove('is-swapping');
-        });
+        KirjainUI.triggerSwap(el.wordImg);
       });
     }
 
@@ -405,8 +400,7 @@
       chip.textContent = syl;
       chip.dataset.idx = String(idx);
 
-      chip.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
+      KirjainUI.bindFastTap(chip, () => {
         KirjainAudio.playSyllable(idx);
         pulseChip(chip);
       });
@@ -503,10 +497,6 @@
     lastTapAt = now;
 
     if (beats >= MAX_BEATS) return;
-
-    clearTimeout(taputaPressTimer);
-    el.btnTaputa.classList.add('pressed');
-    taputaPressTimer = setTimeout(() => el.btnTaputa.classList.remove('pressed'), 95);
 
     beats += 1;
     KirjainAudio.playSyllable(beats - 1);
@@ -606,10 +596,7 @@
         <img class="gallery-img" src="${KirjainArt.wordUrl(word.id)}" alt="" decoding="async" draggable="false" />
         <span class="gallery-word">${sylMarkup}</span>
       `;
-      card.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        playGalleryCard(card, word);
-      });
+      KirjainUI.bindFastTap(card, () => playGalleryCard(card, word));
       frag.appendChild(card);
     });
 
@@ -646,11 +633,7 @@
      EVENT WIRING (0ms pointerdown on tactile pads, keyboard shortcuts for board)
      ======================================================================== */
   KirjainUI.bindFastTap(el.btnStart, startGame);
-
-  el.btnTaputa.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    handleTaputa();
-  });
+  KirjainUI.bindFastTap(el.btnTaputa, handleTaputa);
 
   KirjainUI.bindFastTap(el.btnValmis, handleValmis);
   KirjainUI.bindFastTap(el.btnReplay, () => playCountUpReveal(currentWord, false));
@@ -665,7 +648,7 @@
 
   window.addEventListener('keydown', (e) => {
     if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
-      if (e.key === 'Escape') el.exitModal.classList.add('hidden');
+      if (e.key === 'Escape') exitModalCtrl.close();
       return;
     }
     if (phase === 'solving' || phase === 'retry') {
