@@ -170,7 +170,8 @@
   opacity: 0.38;
 }
 
-.stage-card.state-retry .syl-chip:not(.lit) {
+.stage-card.state-retry .syl-chip:not(.lit),
+.swap-ghost.from-retry .syl-chip:not(.lit) {
   background: var(--surface);
   border-color: var(--ochre-deep);
   color: var(--ochre-ink);
@@ -263,6 +264,7 @@
 }
 
 .btn-valmis {
+  --lip: var(--lip-lg);
   min-height: clamp(96px, 13.5vh, 126px);
   min-width: clamp(134px, 18vw, 180px);
   border-radius: var(--radius-art);
@@ -344,12 +346,24 @@
 .gallery-card.pressed {
   --press-t: var(--dur-press-in);
   --press-e: var(--ease-press);
-  transform: scale(0.96);
+  transform: translate3d(0, var(--lip-sm), 0);
+  box-shadow: 0 0 0 0 var(--border-strong);
+}
+
+@media (hover: hover) {
+  .gallery-card:not(.playing):hover {
+    border-color: var(--brand-border);
+    background: var(--surface);
+  }
+  .syl-chip:hover {
+    border-color: var(--brand);
+  }
 }
 
 .gallery-card.playing {
   border-color: var(--sage);
   background: var(--sage-soft);
+  box-shadow: 0 var(--lip-sm) 0 0 var(--sage);
   transform: scale(calc(1 + var(--motion) * 0.025));
 }
 

@@ -214,11 +214,24 @@
   let solvedWords = [];
   let cardRenderToken = 0;
   let currentSyllableChips = [];
-  const reducedMotionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  let canAdvance = false;
 
   function clearPlaybackTimers() {
     playbackTimers.forEach(t => clearTimeout(t));
     playbackTimers = [];
+  }
+
+  function enableAdvanceNextFrame() {
+    canAdvance = false;
+    requestAnimationFrame(() => {
+      if (phase === 'solved' || phase === 'teacher-revealed') {
+        canAdvance = true;
+      }
+    });
+  }
+
+  function getEaseOut() {
+    return getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim() || 'ease-out';
   }
 
   /* ========================================================================
@@ -258,7 +271,10 @@
 
   function returnToSetup() {
     clearPlaybackTimers();
+    KirjainUI.clearSwap([el.wordImg, el.stripSlot, el.revealBadge]);
+    cardRenderToken += 1;
     phase = 'setup';
+    canAdvance = false;
     el.endScreen.classList.add('hidden');
     el.gameScreen.classList.add('hidden');
     el.setupScreen.classList.add('is-returning');
@@ -311,6 +327,8 @@
      CARD RENDERING & ZERO POP-IN IMAGE SWAP
      ======================================================================== */
   function loadCurrentCard(animate = false) {
+    if (animate && (!canAdvance || KirjainUI.isSwapping(el.wordImg))) return;
+    canAdvance = false;
     clearPlaybackTimers();
     if (!session || session.isDone()) {
       showEndGallery();
@@ -327,11 +345,11 @@
 
     renderProgressDots();
 
-    // Fade-through: snapshot the solved card (image + syllable chips) before resetting it.
-    // The strip commits now; the image commits once its art is decoded (zero pop-in).
+    // Fade-through: snapshot the solved card (image + syllable chips + reveal badge) before resetting it.
+    // The strip & badge commit now; the image commits once its art is decoded (zero pop-in).
     el.wordImg.style.removeProperty('visibility');
     const imgSwap = KirjainUI.beginSwap(el.wordImg, { animate });
-    const stripSwap = KirjainUI.beginSwap(el.stripSlot, { animate });
+    const stageSwap = KirjainUI.beginSwap([el.stripSlot, el.revealBadge], { animate });
 
     // Reset stage visuals
     el.stageCard.classList.remove('state-correct', 'state-retry', 'state-teacher-focus');
@@ -342,7 +360,9 @@
     el.syllableStrip.classList.add('hidden');
     el.syllableStrip.textContent = '';
     currentSyllableChips = [];
-    stripSwap.commit();
+    el.btnValmis.classList.remove('is-chosen', 'pressed');
+    el.btnTaputa.disabled = false;
+    stageSwap.commit();
 
     const token = ++cardRenderToken;
     const altText = currentWord.syllables.join('').toLowerCase();
@@ -354,7 +374,10 @@
       // Never show a stale word while the new art decodes
       if (!animate) el.wordImg.style.visibility = 'hidden';
       KirjainArt.preloadOne(currentWord.id).then(({ url }) => {
-        if (token !== cardRenderToken) return;
+        if (token !== cardRenderToken) {
+          imgSwap.cancel();
+          return;
+        }
         el.wordImg.src = url;
         el.wordImg.alt = altText;
         el.wordImg.style.removeProperty('visibility');
@@ -435,7 +458,7 @@
   }
 
   function pulseChip(chip) {
-    if (reducedMotionQuery && reducedMotionQuery.matches) return;
+    if (KirjainUI.prefersReducedMotion()) return;
     if (typeof chip.animate === 'function') {
       chip.animate(
         [
@@ -443,7 +466,7 @@
           { transform: 'scale(1.11)', offset: 0.4 },
           { transform: 'scale(1)' }
         ],
-        { duration: CHIP_PULSE_MS, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        { duration: CHIP_PULSE_MS, easing: getEaseOut() }
       );
       return;
     }
@@ -456,7 +479,7 @@
     el.revealBadge.textContent = String(num);
     el.revealBadge.classList.remove('hidden');
     el.revealBadge.classList.toggle('teacher', isTeacher);
-    if (reducedMotionQuery && reducedMotionQuery.matches) return;
+    if (KirjainUI.prefersReducedMotion()) return;
     if (typeof el.revealBadge.animate === 'function') {
       el.revealBadge.animate(
         [
@@ -464,7 +487,7 @@
           { transform: 'scale(1.12)', offset: 0.45 },
           { transform: 'scale(1)' }
         ],
-        { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        { duration: 340, easing: getEaseOut() }
       );
     }
   }
@@ -500,6 +523,7 @@
      ======================================================================== */
   function handleTaputa() {
     if (phase !== 'solving' && phase !== 'retry') return;
+    if (KirjainUI.isSwapping(el.wordImg) || KirjainUI.isSwapping(el.stripSlot)) return;
 
     const now = performance.now();
     if (now - lastTapAt < TAP_DEBOUNCE_MS) return;
@@ -519,6 +543,7 @@
 
   function handleValmis() {
     if ((phase !== 'solving' && phase !== 'retry') || beats === 0) return;
+    if (KirjainUI.isSwapping(el.wordImg) || KirjainUI.isSwapping(el.stripSlot)) return;
 
     attempts += 1;
     const target = currentWord.syllables.length;
@@ -555,8 +580,11 @@
     session.record({ correct: wasFirstTryCorrect });
     renderProgressDots();
 
+    el.btnTaputa.disabled = true;
+    KirjainUI.markChosen(el.btnValmis);
     el.tapDock.classList.add('hidden');
     el.nextBar.classList.remove('hidden');
+    enableAdvanceNextFrame();
   }
 
   /* ========================================================================
@@ -564,6 +592,7 @@
      ======================================================================== */
   function handleTeacherReveal() {
     if (phase !== 'teacher-wait') return;
+    if (KirjainUI.isSwapping(el.wordImg)) return;
     phase = 'teacher-revealed';
 
     el.stageCard.classList.add('state-teacher-focus');
@@ -580,6 +609,7 @@
     el.btnGmReveal.classList.add('hidden');
     el.btnGmReplay.classList.remove('hidden');
     el.btnGmNext.classList.remove('hidden');
+    enableAdvanceNextFrame();
   }
 
   /* ========================================================================
@@ -657,8 +687,22 @@
   KirjainUI.bindFastTap(el.btnEndAgain, startGame);
 
   window.addEventListener('keydown', (e) => {
-    if (el.exitModal && !el.exitModal.classList.contains('hidden')) {
-      if (e.key === 'Escape') exitModalCtrl.close();
+    if (el.gameScreen.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+      if (phase === 'end') return;
+      if (el.exitModal.classList.contains('hidden')) {
+        exitModalCtrl.open();
+      } else {
+        exitModalCtrl.close();
+      }
+      return;
+    }
+    if (el.exitModal && !el.exitModal.classList.contains('hidden')) return;
+    if (phase === 'end') {
+      if (e.key === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        startGame();
+      }
       return;
     }
     if (phase === 'solving' || phase === 'retry') {
