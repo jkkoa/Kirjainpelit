@@ -35,6 +35,13 @@ Sister app to **Matikkapelit**. Reference document for adding Finnish *esikoulu*
   - **Minimum text**: Kid-facing gameplay buttons are **100% icon-only** (drum, checkmark, replay, arrow, sound, exit). Teacher chrome uses 1-word Finnish labels (`Aloita`, `Näytä`, `Lopeta?`, `Jatka`, `Lopeta`, `Asetukset`, `Uudestaan`). Zero praise copy.
   - **Emerging in-card beat tokens (`Tavutus`)**: Never pre-draw empty beat slots (avoids empty-slot completion bias and split attention), and never place dots above Finnish syllable letters (avoids diacritic collision with `Ä`/`Ö`). Beats appear one-by-one inside a fixed-height slot below the illustration and transform in-place into hyphenated syllable chips on retry/reveal.
   - **Unified tactile 3D keycaps**: Keycaps use `--lip-sm` (`2px`), `--lip-md` (`3px`), or `--lip-lg` (`4px`) bottom lips depressing smoothly via `translate3d` on `0ms` `pointerdown` (`KirjainUI.bindFastTap`, zero layout reflow).
+  - **Pinned-lip press convention**: rest `transition: transform var(--press-t, var(--dur-press-out)) var(--press-e, var(--ease-out)), box-shadow var(--press-t, …) var(--press-e, …), <colours> var(--dur-fast) ease;` and pressed `--press-t: var(--dur-press-in); --press-e: var(--ease-press);`. `transform` + `box-shadow` share one timing, so the lip's bottom edge never moves (zero flicker). Keep the `box-shadow` list shape (inset/outset order) identical between rest and pressed. Never write comma-list `transition-duration` overrides.
+  - **Motion tokens (`shared/palette.css`, the only place raw durations live)**: `--dur-press-in` 55ms, `--dur-press-out` 120ms, `--dur-fast` 100ms, `--dur-quick` 150ms, `--dur-settle` 200ms, `--dur-emphasis` 250ms; `--ease-out`, `--ease-in`, `--ease-press`. Distances: `--rise-sm/md/lg` and `--zoom-xs/sm/md/lg`, all scaled by `--motion` (`1`, or `0` under `prefers-reduced-motion`: travel and zoom disappear, fades and colour changes stay). JS reads tokens via `KirjainUI.motionMs()`.
+  - **Turn changes fade through (`KirjainUI.swapContent` / `beginSwap`)**: the old content is snapshotted as an inert ghost that fades out (`--dur-fast`), then the new content fades/rises in (`--dur-quick`). Two quantities are never superimposed, and the DOM mutation stays synchronous. Pass `{ animate: false }` for the first turn of a session. `KirjainUI.isSwapping(node)` guards taps on still-hidden content.
+  - **Dock crossfade**: `.answer-dock` is a one-cell grid; the outgoing bar holds for `--dur-fast` and then fades out while the incoming bar rises in (`display` with `allow-discrete`). The correct key is locked in sage via `KirjainUI.markChosen(btn)` so the child sees cause → effect.
+  - **Progress dots**: a sage disc grows from the centre of the ring once, when an item is completed (dots are added/removed by delta, so they never replay).
+  - **Hub ↔ setup icon morph**: cross-document view transition; the hub tile's icon and `#setup-aside-art` share `--vt-icon: icon-<game id>` (only the tapped tile keeps its name when leaving the hub). New games must add `style="--vt-icon: icon-<id>"` on `#setup-aside-art`.
+  - **Teacher-only confirms act on release**: exit-modal `Jatka`/`Lopeta` use `bindFastTap(…, { on: 'up' })`; kid answers stay on `pointerdown`.
   - **No-shame feedback**: Never show red on child-facing answers. Wrong/eliminated choices fade to muted neutral (`--ink-faded` on `--bg-game`); retry stage cards fill with `--ochre-soft` + `2.5px solid --ochre-deep`.
   - **100% still when idle**: Zero ambient looping animations; tactile animations run only on interaction.
   - **Warm marimba audio (`shared/audio.js`)**: Pre-rendered PCM `AudioBuffer` rising pentatonic chimes (`pointerdown` unlock, `visibilitychange` suspend, mute toggle in setup & top bar). Zero TTS, zero cartoon SFX, zero shame buzzers.
@@ -53,7 +60,7 @@ Sister app to **Matikkapelit**. Reference document for adding Finnish *esikoulu*
 | --- | --- | --- |
 | `shared/palette.css` | — | Canonical shared state colors, radii/lip/stage/focus tokens, plus warm (Kirjainpelit) and cool (Matikkapelit) themes — **keep byte-identical in both repos**. |
 | `shared/style.css` | — | **Keep byte-identical in both repos.** Paired with parallel `<link>` to `palette.css`; portrait hub, horizon waves, split-panel setup, tactile 3D buttons, `:focus-visible`, hoisted `.game-screen`/`.play-cluster`/`.stage-card`/`.answer-dock`/Taulu shell, calm exit modal, end card & badge, `prefers-reduced-motion`. |
-| `shared/ui.js` | `KirjainUI` | Shared SVG icons (`ICON_CHECK`, etc.), themed `END_BADGE`, 0ms `bindFastTap`, scroll-safe `bindFastLink`, `renderProgressDots`, single-step exit modal wiring, SW registration. |
+| `shared/ui.js` | `KirjainUI` | Shared SVG icons (`ICON_CHECK`, etc.), themed `END_BADGE`, 0ms `bindFastTap` (`on: 'up'` option), scroll-safe `bindFastLink`, `renderProgressDots`, single-step exit modal wiring, fade-through `swapContent`/`beginSwap`/`isSwapping`, `markChosen`, `motionMs`, SW registration. |
 | `shared/hub-icons.js` | `KirjainHubIcons` | Clean theme-neutral inline SVG activity icons (CSS var fills) for the hub and setup aside. |
 | `shared/audio.js` | `KirjainAudio` | Pre-rendered PCM Web Audio rising pentatonic marimba chimes + mute & lifecycle handling. |
 | `shared/words.js` | `KIRJAIN_WORDS` | Shared Finnish *esikoulu* syllable word deck (20 calibration words, expandable to 50–60). |
@@ -61,12 +68,12 @@ Sister app to **Matikkapelit**. Reference document for adding Finnish *esikoulu*
 | `shared/scheduler.js` | `KirjainScheduler` | Zero-PII within-session expanding-retrieval queue + open-ended `Vapaa` mode stream. |
 | `shared/games.js` | `KIRJAIN_GAMES` | Plug-in registry rendered by root `index.html`. |
 | `shared/preview.html` | — | Dev-only visual specimen (excluded from `index.html` and `sw.js`). |
-| `scripts/check-ui.mjs` | — | Zero-dependency guardrail script verifying sibling CSS parity, token hygiene, `Tila`-last order, and `sw.js` precache completeness. |
+| `scripts/check-ui.mjs` | — | Zero-dependency guardrail script verifying sibling CSS parity, token hygiene (colours, radii, motion durations, no comma-list timing overrides), balanced CSS braces, `Tila`-last order, and `sw.js` precache completeness. |
 
 ## Adding a New Game Checklist
 
 1. Create `games/<id>/index.html` (with `<html lang="fi" data-theme="warm">`, font preloads, split-panel `.setup-layout` with `Tila` (`#setup-mode`) last, `#setup-aside-art`, `.game-screen` + `.play-cluster.stage-{sm,md,lg}`, bottom `.game-horizon` wave, and `theme-color: #FAF7F0`), `style.css`, `app.js` linking `../../shared/palette.css`, `../../shared/style.css`, `../../shared/hub-icons.js`, and needed `../../shared/*.js`.
-2. Add a clean functional activity SVG icon for `<id>` in `shared/hub-icons.js` (using `var(--brand)` / `var(--brand-deep)`) and inject it into `#setup-aside-art`.
+2. Add a clean functional activity SVG icon for `<id>` in `shared/hub-icons.js` (using `var(--brand)` / `var(--brand-deep)`) and inject it into `#setup-aside-art` (which carries `style="--vt-icon: icon-<id>"` for the hub icon morph).
 3. Add the game entry (`ready: true`) to `shared/games.js`.
 4. Add the new files (`./games/<id>/...`) to `sw.js` `CORE_ASSETS` and bump `CACHE_NAME`.
 5. Run `node scripts/check-ui.mjs` and verify zero violations before committing.
