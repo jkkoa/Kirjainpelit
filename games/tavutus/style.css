@@ -22,7 +22,6 @@
   object-fit: contain;
   display: block;
   pointer-events: none;
-  mix-blend-mode: multiply;
 }
 
 /* FIXED-HEIGHT IN-CARD SLOT (Zero jump between empty -> emerging beats -> syllable chips) */
@@ -373,7 +372,6 @@
   object-fit: contain;
   display: block;
   pointer-events: none;
-  mix-blend-mode: multiply;
 }
 
 .gallery-word {

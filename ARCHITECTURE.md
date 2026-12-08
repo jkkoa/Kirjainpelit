@@ -52,7 +52,7 @@ Sister app to **Matikkapelit**. Reference document for adding Finnish *esikoulu*
 
 - **App Icon (`icons/icon-192.svg`, `icons/icon-512.svg`):** Terracotta rounded square (`#B95A35`) with playfully tilted authentic **SIL Andika Bold** `ABC` paths.
 - **Hub & Setup Activity Icon Rules (`shared/hub-icons.js`):** **Bold Solid Blocks** — solid `var(--brand)` rounded shapes with crisp white SIL Andika Bold glyphs/symbols directly showing what the child does in the game (e.g., `tavutus`: hyphenated `TA – VU` blocks). Strict rules: zero thin wireframe borders, zero decorative floating dots or dashed lines, vary posture/tilt naturally across icons rather than repeating one identical tilt.
-- **Word Card Illustrations (`img/words/*.webp`):** Uniform thick dark-charcoal ink outline (`#2F3338`), flat muted warm colors with crisp cel-shading, clean `512x512` `.webp` rendered with `mix-blend-mode: multiply`, zero text, zero cast ground shadow.
+- **Word Card Illustrations (`img/words/*.webp`):** Strict flat-2D orthogonal canonical views (`side` facing right for vehicles/animals/directional nouns, `front` straight-on elevation for symmetrical nouns, `top` dorsal for `leppakerttu`), uniform rounded warm dark-charcoal monoline outline (`#2B2622`, matching `--ink`), 100% flat matte muted Scandinavian gouache fills (zero gradients, zero specular gloss, zero cast ground shadow, zero text), exported as true transparent `512x512` RGBA `.webp`s normalized to ~80% fill (no `mix-blend-mode: multiply` needed, so cream/white fills stay crisp on tinted retry, solved, and `Taulu` cards).
 
 ## Shared Modules (`shared/`)
 
@@ -63,7 +63,7 @@ Sister app to **Matikkapelit**. Reference document for adding Finnish *esikoulu*
 | `shared/ui.js` | `KirjainUI` | Shared SVG icons (`ICON_CHECK`, etc.), themed `END_BADGE`, 0ms `bindFastTap` (`on: 'up'` option), scroll-safe `bindFastLink`, `renderProgressDots`, single-step exit modal wiring, fade-through `swapContent`/`beginSwap`/`isSwapping`, `markChosen`, `motionMs`, SW registration. |
 | `shared/hub-icons.js` | `KirjainHubIcons` | Clean theme-neutral inline SVG activity icons (CSS var fills) for the hub and setup aside. |
 | `shared/audio.js` | `KirjainAudio` | Pre-rendered PCM Web Audio rising pentatonic marimba chimes + mute & lifecycle handling. |
-| `shared/words.js` | `KIRJAIN_WORDS` | Shared Finnish *esikoulu* syllable word deck (20 calibration words, expandable to 50–60). |
+| `shared/words.js` | `KIRJAIN_WORDS` | Shared Finnish *esikoulu* 60-word KÄTS deck (1–5 syllables, 20 initial phonemes, 10 final phonemes). |
 | `shared/art.js` | `KirjainArt` | Pre-decoded `.webp` word image cache for zero pop-in card transitions. |
 | `shared/scheduler.js` | `KirjainScheduler` | Zero-PII within-session expanding-retrieval queue + open-ended `Vapaa` mode stream. |
 | `shared/games.js` | `KIRJAIN_GAMES` | Plug-in registry rendered by root `index.html`. |

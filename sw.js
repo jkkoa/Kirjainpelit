@@ -2,7 +2,7 @@
  * Versioned Cache-First for precached static assets (zero per-navigation network storms)
  * Instant cached HTML + non-blocking background revalidation on document navigations
  */
-const CACHE_NAME = 'kirjainpelit-cache-v11';
+const CACHE_NAME = 'kirjainpelit-cache-v12';
 
 const CORE_ASSETS = [
   './',
@@ -28,26 +28,66 @@ const CORE_ASSETS = [
 const MEDIA_ASSETS = [
   './fonts/andika-regular.woff2',
   './fonts/andika-bold.woff2',
+  './img/words/ampari.webp',
+  './img/words/ananas.webp',
+  './img/words/aurinko.webp',
+  './img/words/aurinkolasit.webp',
+  './img/words/auto.webp',
+  './img/words/avain.webp',
   './img/words/banaani.webp',
+  './img/words/dinosaurus.webp',
+  './img/words/etana.webp',
+  './img/words/hai.webp',
+  './img/words/hammasharja.webp',
   './img/words/helikopteri.webp',
-  './img/words/jaateloauto.webp',
+  './img/words/hiiri.webp',
+  './img/words/ikkuna.webp',
+  './img/words/ilmapallo.webp',
+  './img/words/jaatelo.webp',
+  './img/words/juna.webp',
+  './img/words/kala.webp',
   './img/words/kirahvi.webp',
   './img/words/kissa.webp',
   './img/words/kitara.webp',
   './img/words/koira.webp',
   './img/words/krokotiili.webp',
+  './img/words/kukka.webp',
   './img/words/kuu.webp',
+  './img/words/leipa.webp',
+  './img/words/leppakerttu.webp',
   './img/words/liikennevalot.webp',
   './img/words/lumiukko.webp',
   './img/words/luu.webp',
+  './img/words/mansikka.webp',
+  './img/words/muki.webp',
+  './img/words/mustekala.webp',
+  './img/words/nalle.webp',
+  './img/words/norsu.webp',
   './img/words/omena.webp',
+  './img/words/orava.webp',
   './img/words/paloauto.webp',
   './img/words/perhonen.webp',
   './img/words/pilvi.webp',
+  './img/words/poliisiauto.webp',
+  './img/words/polkupyora.webp',
+  './img/words/pollo.webp',
+  './img/words/puhelin.webp',
   './img/words/puu.webp',
+  './img/words/reppu.webp',
+  './img/words/robotti.webp',
+  './img/words/sakset.webp',
   './img/words/sateenvarjo.webp',
+  './img/words/sieni.webp',
   './img/words/sukka.webp',
-  './img/words/vene.webp'
+  './img/words/suu.webp',
+  './img/words/suurennuslasi.webp',
+  './img/words/tahti.webp',
+  './img/words/talo.webp',
+  './img/words/traktori.webp',
+  './img/words/uuni.webp',
+  './img/words/vene.webp',
+  './img/words/vyo.webp',
+  './img/words/yksisarvinen.webp'
 ];
 
 let cachePromise = null;
