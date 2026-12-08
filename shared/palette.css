@@ -10,7 +10,7 @@
  */
 
 /* ==========================================================================
-   SHARED STATE COLORS (BOTH APPS)
+   SHARED STATE COLORS & LAYOUT TOKENS (BOTH APPS)
    ========================================================================== */
 :root {
   --sage: #2F744B;
@@ -31,10 +31,59 @@
   --danger-deep: #A63631;
   --danger-soft: #FAEBEA;
   --danger-border: rgba(201, 72, 66, 0.34);
+
+  /* Shared pill radius */
+  --radius-pill: 999px;
+
+  /* Keycap 3D lip depths */
+  --lip-sm: 2px;
+  --lip-md: 3px;
+  --lip-lg: 4px;
+
+  /* Stage width presets (iPad + 65" Clevertouch Taulu) */
+  --stage-sm: 640px;
+  --stage-md: 780px;
+  --stage-lg: 960px;
+  --stage-taulu-sm: 920px;
+  --stage-taulu-md: 1180px;
+  --stage-taulu-lg: 1440px;
+
+  /* Keyboard focus ring */
+  --focus-offset: 3px;
+  --focus-width: 3px;
+
+  /* Motion tokens (calm & responsive). The ONLY place raw durations live:
+   * shared/style.css and games/<id>/style.css must use these (scripts/check-ui.mjs). */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --dur-press-in: 55ms;    /* keycap goes down */
+  --dur-press-out: 120ms;  /* keycap springs back */
+  --dur-fast: 100ms;       /* colour/state changes, exits, short holds */
+  --dur-quick: 150ms;      /* content swaps, dock, backdrops */
+  --dur-settle: 200ms;     /* screens, modal, pops */
+  --dur-emphasis: 250ms;   /* end card, chip morphs, element morphs */
+
+  /* Motion distance: 1 = full movement, 0 under prefers-reduced-motion.
+   * Fades and colour changes always stay; only travel and zoom are removed. */
+  --motion: 1;
+  --rise-sm: calc(var(--motion) * 4px);
+  --rise-md: calc(var(--motion) * 6px);
+  --rise-lg: calc(var(--motion) * 12px);
+  --zoom-xs: calc(1 - var(--motion) * 0.02);
+  --zoom-sm: calc(1 - var(--motion) * 0.04);
+  --zoom-md: calc(1 - var(--motion) * 0.1);
+  --zoom-lg: calc(1 - var(--motion) * 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0;
+  }
 }
 
 /* ==========================================================================
-   KIRJAINPELIT — WARM SIBLING (STORYBOOK / TERRACOTTA SIGNATURE)
+   KIRJAINPELIT — WARM SIBLING (TERRACOTTA SIGNATURE)
    ========================================================================== */
 :root[data-theme="warm"] {
   --bg-page: #FAF7F0;
@@ -42,7 +91,7 @@
   --surface: #FFFFFF;
 
   --horizon-back: #F3E4DB;
-  --horizon-front: #E7EFE3;
+  --horizon-front: #E9D5C9;
   --horizon-game: #E6DECE;
 
   --ink: #2B2622;
@@ -64,7 +113,9 @@
 
   --radius-card: 26px;
   --radius-art: 20px;
+  --radius-tile: 18px;
   --radius-btn: 16px;
+  --radius-control: 13px;
 
   --shadow-tile: 0 5px 14px rgba(43, 38, 34, 0.06);
   --shadow-btn: 0 3px 8px rgba(43, 38, 34, 0.06);
@@ -77,7 +128,7 @@
 }
 
 /* ==========================================================================
-   MATIKKAPELIT — COOL SIBLING (OBSERVATORY / DUSTY VIOLET SIGNATURE)
+   MATIKKAPELIT — COOL SIBLING (DUSTY VIOLET SIGNATURE)
    ========================================================================== */
 :root[data-theme="cool"] {
   --bg-page: #F4F7FA;
@@ -107,7 +158,9 @@
 
   --radius-card: 20px;
   --radius-art: 14px;
+  --radius-tile: 16px;
   --radius-btn: 14px;
+  --radius-control: 12px;
 
   --shadow-tile: 0 5px 14px rgba(30, 41, 59, 0.06);
   --shadow-btn: 0 3px 8px rgba(30, 41, 59, 0.06);

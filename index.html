@@ -13,14 +13,22 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
   <link rel="preload" href="./fonts/andika-regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./shared/palette.css" />
   <link rel="stylesheet" href="./shared/style.css" />
+  <script type="speculationrules">
+    {
+      "prerender": [
+        { "where": { "selector_matches": ".game-tile" }, "eagerness": "moderate" }
+      ]
+    }
+  </script>
 </head>
 <body>
   <main class="screen hub-screen">
     <div class="hub-container">
       <header class="hub-header">
         <div class="hub-brand">
-          <img class="hub-icon" src="./icons/icon-192.svg" alt="" decoding="sync" draggable="false" />
+          <img class="hub-icon" src="./icons/icon-192.svg" alt="" width="58" height="58" decoding="sync" draggable="false" />
           <h1 class="hub-title">Kirjainpelit</h1>
         </div>
       </header>
@@ -28,7 +36,7 @@
       <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli"></nav>
     </div>
 
-    <!-- Calm layered rolling hills (100% still) -->
+    <!-- Calm layered horizon wave (100% still) -->
     <svg class="hub-horizon" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0,78 C290,14 620,118 980,82 C1190,62 1340,34 1440,46 L1440,170 L0,170 Z" fill="var(--horizon-back)" />
       <path d="M0,124 C340,76 740,146 1120,104 C1280,86 1380,94 1440,102 L1440,170 L0,170 Z" fill="var(--horizon-front)" />
@@ -36,6 +44,7 @@
   </main>
 
   <script src="./shared/ui.js"></script>
+  <script src="./shared/hub-icons.js"></script>
   <script src="./shared/games.js"></script>
   <script>
     (() => {
@@ -45,13 +54,63 @@
       const readyGames = (window.KIRJAIN_GAMES || []).filter(g => g.ready);
 
       grid.innerHTML = readyGames.map(game => `
-        <a class="game-tile" href="${game.href}">
+        <a class="game-tile" href="${game.href}" data-game="${game.id}">
           <div class="game-tile-art">
-            <img src="${game.art}" alt="" decoding="sync" draggable="false" />
+            ${window.KirjainHubIcons.render(game.id)}
           </div>
           <h2 class="game-tile-title">${game.title}</h2>
         </a>
       `).join('');
+
+      grid.querySelectorAll('.game-tile').forEach(window.KirjainUI.bindFastLink);
+
+      // Icon morph: assign --vt-icon ONLY to the leaving/returning game tile so sibling icons stay
+      // inside the root crossfade instead of spawning orphan 250ms view-transition layers
+      const tiles = Array.from(grid.querySelectorAll('.game-tile'));
+      const setOnlyTileName = (gameId) => {
+        for (const t of tiles) {
+          const art = t.querySelector('.game-tile-art');
+          if (gameId && t.dataset.game === gameId) {
+            art.style.setProperty('--vt-icon', `icon-${gameId}`);
+          } else {
+            art.style.removeProperty('--vt-icon');
+          }
+        }
+      };
+      const gameIdFromUrl = (url) => {
+        if (!url) return null;
+        const m = String(url).match(/\/games\/([^/?#]+)\//);
+        return m ? m[1] : null;
+      };
+
+      const onTileIntent = (e) => {
+        const tile = e.target.closest('.game-tile');
+        if (tile) setOnlyTileName(tile.dataset.game);
+      };
+      grid.addEventListener('pointerdown', onTileIntent, { capture: true, passive: true });
+      grid.addEventListener('click', onTileIntent, { capture: true });
+
+      window.addEventListener('pageswap', (e) => {
+        if (!e.viewTransition) return;
+        const targetId = gameIdFromUrl(e.activation && e.activation.entry && e.activation.entry.url);
+        if (targetId) setOnlyTileName(targetId);
+      });
+      window.addEventListener('pagereveal', (e) => {
+        if (!e.viewTransition) {
+          setOnlyTileName(null);
+          return;
+        }
+        const fromUrl = window.navigation && window.navigation.activation && window.navigation.activation.from
+          ? window.navigation.activation.from.url
+          : document.referrer;
+        const fromId = gameIdFromUrl(fromUrl);
+        setOnlyTileName(fromId);
+        const clearVt = () => setOnlyTileName(null);
+        e.viewTransition.finished.then(clearVt, clearVt);
+      });
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted && !('onpagereveal' in window)) setOnlyTileName(null);
+      });
     })();
   </script>
 </body>

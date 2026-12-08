@@ -1,8 +1,8 @@
 /* Kirjainpelit — Offline PWA Service Worker
- * Core app shell: Stale-While-Revalidate
- * Media (/img/ and /fonts/): Precached and served Cache-First
+ * Versioned Cache-First for precached static assets (zero per-navigation network storms)
+ * Instant cached HTML + non-blocking background revalidation on document navigations
  */
-const CACHE_NAME = 'kirjainpelit-cache-v5';
+const CACHE_NAME = 'kirjainpelit-cache-v12';
 
 const CORE_ASSETS = [
   './',
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   './shared/palette.css',
   './shared/style.css',
   './shared/ui.js',
+  './shared/hub-icons.js',
   './shared/audio.js',
   './shared/words.js',
   './shared/art.js',
@@ -27,7 +28,6 @@ const CORE_ASSETS = [
 const MEDIA_ASSETS = [
   './fonts/andika-regular.woff2',
   './fonts/andika-bold.woff2',
-  './img/tavutus-tile.webp',
   './img/words/ampari.webp',
   './img/words/ananas.webp',
   './img/words/aurinko.webp',
@@ -90,9 +90,17 @@ const MEDIA_ASSETS = [
   './img/words/yksisarvinen.webp'
 ];
 
+let cachePromise = null;
+function getCache() {
+  if (!cachePromise) {
+    cachePromise = caches.open(CACHE_NAME);
+  }
+  return cachePromise;
+}
+
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll([...CORE_ASSETS, ...MEDIA_ASSETS]))
+    getCache().then(cache => cache.addAll([...CORE_ASSETS, ...MEDIA_ASSETS]))
   );
   self.skipWaiting();
 });
@@ -113,30 +121,30 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const isMedia = /\/(img|fonts)\//.test(url.pathname);
+  const isDocument = req.mode === 'navigate'
+    || req.destination === 'document'
+    || url.pathname.endsWith('/')
+    || url.pathname.endsWith('.html');
 
-  if (isMedia) {
-    // Cache-First for static illustrations and fonts
-    event.respondWith(
-      caches.open(CACHE_NAME).then(async cache => {
-        const cached = await cache.match(req);
-        if (cached) return cached;
-        const res = await fetch(req);
-        if (res && res.ok) cache.put(req, res.clone());
-        return res;
-      })
-    );
-  } else {
-    // Stale-While-Revalidate for core app shell
-    event.respondWith(
-      caches.open(CACHE_NAME).then(async cache => {
-        const cached = await cache.match(req);
-        const networkPromise = fetch(req).then(res => {
-          if (res && res.ok) cache.put(req, res.clone());
-          return res;
-        }).catch(() => cached);
-        return cached || networkPromise;
-      })
-    );
-  }
+  event.respondWith(
+    getCache().then(async cache => {
+      const cached = await cache.match(req, { ignoreSearch: true });
+      if (cached) {
+        if (isDocument) {
+          event.waitUntil(
+            fetch(req).then(res => {
+              if (res && res.ok) return cache.put(req, res.clone());
+            }).catch(() => {})
+          );
+        }
+        return cached;
+      }
+
+      const res = await fetch(req);
+      if (res && res.ok) {
+        event.waitUntil(cache.put(req, res.clone()));
+      }
+      return res;
+    })
+  );
 });
