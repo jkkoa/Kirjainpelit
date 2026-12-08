@@ -37,10 +37,11 @@ Sister app to **Matikkapelit**. Reference document for adding Finnish *esikoulu*
 
 ## Storybook Artwork Style (`img/*.webp`)
 
-New hub tiles and word illustrations match `img/tavutus-tile.webp` and `img/words/*.webp`:
-- Uniform thick dark-charcoal ink outline (`#2F3338`)
-- Flat muted warm Scandinavian gouache colors with minimal shading
-- Transparent `512x512` `.webp` for hub/setup tiles, clean `512x512` `.webp` for word cards (rendered with `mix-blend-mode: multiply` so white backgrounds blend seamlessly into tinted stage cards), zero text, zero cast ground shadow.
+New hub tiles and word illustrations follow the unified flat-2D Style Bible (`img/words/*.webp`):
+- **Strict flat 2D orthogonal canonical view** (`side` facing right for vehicles/animals/directional items, `front` straight-on elevation for symmetrical items, `top` dorsal for `leppakerttu`) — zero 3/4 perspective or foreshortening.
+- **Uniform rounded monoline outline** in warm dark charcoal (`#2B2622`, matching `--ink`).
+- **100% flat matte muted Scandinavian gouache fills** — zero gradients, zero specular gloss/highlights, zero cast ground shadow, zero text.
+- **True transparent `512x512` RGBA `.webp`** normalized to ~80% optical fill (no `mix-blend-mode: multiply` needed, so cream/white fills stay crisp on ochre retry, sage solved, and blue `Taulu` cards).
 
 ## Shared Modules (`shared/`)
 
@@ -50,7 +51,7 @@ New hub tiles and word illustrations match `img/tavutus-tile.webp` and `img/word
 | `shared/style.css` | — | Imports `palette.css`; portrait hub, bottom horizon waves, split-panel setup, 3D tactile buttons, hoisted `.game-topbar`/`.progress-dots`, exit modal, end card, `prefers-reduced-motion`. |
 | `shared/ui.js` | `KirjainUI` | Shared SVG icons, 0ms `bindFastTap`, `renderProgressDots`, single-step exit modal wiring, SW registration. |
 | `shared/audio.js` | `KirjainAudio` | Pre-rendered PCM Web Audio rising pentatonic marimba chimes + mute & lifecycle handling. |
-| `shared/words.js` | `KIRJAIN_WORDS` | Shared Finnish *esikoulu* syllable word deck (20 calibration words, expandable to 50–60). |
+| `shared/words.js` | `KIRJAIN_WORDS` | Shared Finnish *esikoulu* 60-word KÄTS deck (1–5 syllables, 20 initial phonemes, 10 final phonemes). |
 | `shared/art.js` | `KirjainArt` | Pre-decoded `.webp` word image cache for zero pop-in card transitions. |
 | `shared/scheduler.js` | `KirjainScheduler` | Zero-PII within-session expanding-retrieval queue + open-ended `Vapaa` mode stream. |
 | `shared/games.js` | `KIRJAIN_GAMES` | Plug-in registry rendered by root `index.html`. |

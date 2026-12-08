@@ -8,5 +8,5 @@ Esikoulun lukivalmius- ja KÄTS-pelejä 65" Clevertouch-taululle ja iPadille —
 
 ## Arkkitehtuuri
 
-- Pure vanilla HTML / CSS / JS offline PWA (`sw.js`), self-hosted **SIL Andika** -fontti (`fonts/`) ja 20 Style B -kuvakorttia (`img/words/`).
+- Pure vanilla HTML / CSS / JS offline PWA (`sw.js`), self-hosted **SIL Andika** -fontti (`fonts/`) ja 60 yhtenäistä läpinäkyvää 2D-kuvakorttia (`img/words/`).
 - Katso `ARCHITECTURE.md` uusien pelien (*Tavupalapeli*, *Puuttuva kirjain*, *Alku- ja loppuäänne*) lisäämiseen.
