@@ -5,7 +5,10 @@
 window.KirjainArt = (() => {
   const decodedCache = new Map();
   const decodedUrls = new Set();
-  const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 32));
+  const scheduleIdle = window.requestIdleCallback
+    ? (cb) => window.requestIdleCallback(cb, { timeout: 1200 })
+    : (cb) => setTimeout(() => cb({ timeRemaining: () => 12 }), 250);
+  let idleInFlight = false;
 
   function wordUrl(wordId, basePath = '../../img/words/') {
     return `${basePath}${wordId}.webp`;
@@ -47,14 +50,24 @@ window.KirjainArt = (() => {
   }
 
   function preloadIdle(words, basePath = '../../img/words/') {
+    if (idleInFlight) return;
     const ids = words.map(w => (typeof w === 'string' ? w : w.id));
     let i = 0;
-    function step() {
+    idleInFlight = true;
+    function step(deadline) {
+      if (deadline && typeof deadline.timeRemaining === 'function' && deadline.timeRemaining() < 8 && !deadline.didTimeout) {
+        scheduleIdle(step);
+        return;
+      }
       while (i < ids.length && isDecoded(ids[i], basePath)) i += 1;
-      if (i >= ids.length) return;
+      if (i >= ids.length) {
+        idleInFlight = false;
+        return;
+      }
       const id = ids[i++];
       preloadOne(id, basePath).then(() => {
         if (i < ids.length) scheduleIdle(step);
+        else idleInFlight = false;
       });
     }
     scheduleIdle(step);

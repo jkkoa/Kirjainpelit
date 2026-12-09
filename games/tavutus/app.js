@@ -230,8 +230,12 @@
     });
   }
 
+  let cachedEaseOut = '';
   function getEaseOut() {
-    return getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim() || 'ease-out';
+    if (!cachedEaseOut) {
+      cachedEaseOut = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim() || 'ease-out';
+    }
+    return cachedEaseOut;
   }
 
   /* ========================================================================
@@ -264,9 +268,6 @@
     el.gameScreen.classList.remove('hidden');
 
     loadCurrentCard();
-
-    // Trickle-decode remaining word illustrations during idle time (zero start spike)
-    KirjainArt.preloadIdle(ALL_WORDS);
   }
 
   function returnToSetup() {
@@ -366,10 +367,19 @@
 
     const token = ++cardRenderToken;
     const altText = currentWord.syllables.join('').toLowerCase();
+    const preloadNext = () => {
+      if (token !== cardRenderToken || !session) return;
+      const nextEntry = session.peekNext();
+      if (nextEntry) {
+        KirjainArt.preloadOne(nextEntry.key);
+      }
+    };
+
     if (KirjainArt.isDecoded(currentWord.id)) {
       el.wordImg.src = KirjainArt.wordUrl(currentWord.id);
       el.wordImg.alt = altText;
       imgSwap.commit();
+      preloadNext();
     } else {
       // Never show a stale word while the new art decodes
       if (!animate) el.wordImg.style.visibility = 'hidden';
@@ -382,13 +392,8 @@
         el.wordImg.alt = altText;
         el.wordImg.style.removeProperty('visibility');
         imgSwap.commit();
+        preloadNext();
       });
-    }
-
-    // Preload next word ahead of time
-    const nextEntry = session.peekNext();
-    if (nextEntry) {
-      KirjainArt.preloadOne(nextEntry.key);
     }
 
     // Configure dock

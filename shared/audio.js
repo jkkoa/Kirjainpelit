@@ -1,23 +1,31 @@
 /* Kirjainpelit — Offline Pre-Rendered Marimba Web Audio Engine
- * Warm rising pentatonic marimba chimes rendered into PCM AudioBuffers once
- * for crisp low-latency rhythmic tapping on iPad & 65" Clevertouch.
+ * Warm rising pentatonic marimba chimes pre-computed into PCM waveforms
+ * before gameplay and copied into AudioBuffers on unlock, with silent hardware
+ * priming for crisp zero-lag rhythmic tapping on iPad & 65" Clevertouch.
  */
 window.KirjainAudio = (() => {
   let ctx = null;
   let muted = false;
   let noteBuffers = null;
   let softTapBuffer = null;
+  let silentBuffer = null;
+  let needsPrime = true;
 
   // Rising C-major pentatonic scale (C5, D5, E5, G5, A5, C6)
   const MARIMBA_FREQS = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+  // Highest harmonic is 4 * 1046.5 Hz = 4186 Hz; 24 kHz (Nyquist 12 kHz) is
+  // transparent, halves synthesis/memory cost, and maps 1:2 onto 48 kHz output.
+  const SYNTH_SAMPLE_RATE = 24000;
   const SCHEDULE_CUSHION_SEC = 0.01;
-  const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 16));
+  const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 40));
 
-  function renderMarimbaBuffer(ac, freq, duration = 0.42) {
-    const sampleRate = ac.sampleRate;
+  const notePcm = new Array(MARIMBA_FREQS.length).fill(null);
+  let softTapPcm = null;
+
+  function renderMarimbaPcm(freq, duration = 0.42) {
+    const sampleRate = SYNTH_SAMPLE_RATE;
     const length = Math.ceil(sampleRate * duration);
-    const buffer = ac.createBuffer(1, length, sampleRate);
-    const data = buffer.getChannelData(0);
+    const data = new Float32Array(length);
 
     const invSr = 1 / sampleRate;
     const w1Step = 2 * Math.PI * freq * invSr;
@@ -33,6 +41,8 @@ window.KirjainAudio = (() => {
     const atk2Samples = Math.max(1, Math.floor(0.003 * sampleRate));
     const atk1Inv = 1 / (0.006 * sampleRate);
     const atk2Inv = 1 / (0.003 * sampleRate);
+    const fadeOutSamples = Math.max(1, Math.floor(0.004 * sampleRate));
+    const fadeOutStart = length - fadeOutSamples;
 
     let r1 = 1, i1 = 0; // cos(0), sin(0)
     let r2 = 1, i2 = 0;
@@ -58,7 +68,11 @@ window.KirjainAudio = (() => {
         env2 *= decay2;
       }
 
-      data[i] = i1 * e1 * 0.24 + i2 * e2 * 0.038;
+      let sample = i1 * e1 * 0.24 + i2 * e2 * 0.038;
+      if (i >= fadeOutStart) {
+        sample *= (length - i) / fadeOutSamples;
+      }
+      data[i] = sample;
 
       const nr1 = r1 * cos1 - i1 * sin1;
       i1 = r1 * sin1 + i1 * cos1;
@@ -68,15 +82,14 @@ window.KirjainAudio = (() => {
       i2 = r2 * sin2 + i2 * cos2;
       r2 = nr2;
     }
-    return buffer;
+    return data;
   }
 
-  function renderSoftWoodTap(ac) {
-    const sampleRate = ac.sampleRate;
+  function renderSoftWoodTapPcm() {
+    const sampleRate = SYNTH_SAMPLE_RATE;
     const duration = 0.12;
     const length = Math.ceil(sampleRate * duration);
-    const buffer = ac.createBuffer(1, length, sampleRate);
-    const data = buffer.getChannelData(0);
+    const data = new Float32Array(length);
 
     const invSr = 1 / sampleRate;
     const wStep = 2 * Math.PI * 330 * invSr;
@@ -103,59 +116,151 @@ window.KirjainAudio = (() => {
       im = r * sinW + im * cosW;
       r = nr;
     }
-    return buffer;
+    return data;
   }
 
-  let warmScheduled = false;
-  function warmRemainingBuffers() {
-    if (warmScheduled || !ctx) return;
-    warmScheduled = true;
+  function getNotePcm(idx) {
+    if (!notePcm[idx]) {
+      notePcm[idx] = renderMarimbaPcm(MARIMBA_FREQS[idx]);
+    }
+    return notePcm[idx];
+  }
+
+  function getSoftTapPcm() {
+    if (!softTapPcm) {
+      softTapPcm = renderSoftWoodTapPcm();
+    }
+    return softTapPcm;
+  }
+
+  // Pre-compute raw PCM Float32Arrays during setup idle time (zero AudioContext
+  // created before user gesture, zero synthesis work during gameplay taps).
+  (function precomputePcmIdle() {
     let nextIdx = 0;
     function step() {
-      if (!ctx || !noteBuffers) return;
-      while (nextIdx < MARIMBA_FREQS.length && noteBuffers[nextIdx]) {
+      while (nextIdx < MARIMBA_FREQS.length && notePcm[nextIdx]) {
         nextIdx += 1;
       }
       if (nextIdx < MARIMBA_FREQS.length) {
-        noteBuffers[nextIdx] = renderMarimbaBuffer(ctx, MARIMBA_FREQS[nextIdx]);
+        notePcm[nextIdx] = renderMarimbaPcm(MARIMBA_FREQS[nextIdx]);
         nextIdx += 1;
         scheduleIdle(step);
-      } else if (!softTapBuffer) {
-        softTapBuffer = renderSoftWoodTap(ctx);
+      } else if (!softTapPcm) {
+        softTapPcm = renderSoftWoodTapPcm();
       }
     }
     scheduleIdle(step);
+  })();
+
+  function pcmToAudioBuffer(ac, pcm) {
+    const buffer = ac.createBuffer(1, pcm.length, SYNTH_SAMPLE_RATE);
+    buffer.getChannelData(0).set(pcm);
+    return buffer;
+  }
+
+  function materializeAllBuffers(ac) {
+    if (!noteBuffers) {
+      noteBuffers = new Array(MARIMBA_FREQS.length).fill(null);
+    }
+    for (let i = 0; i < MARIMBA_FREQS.length; i++) {
+      if (!noteBuffers[i]) {
+        noteBuffers[i] = pcmToAudioBuffer(ac, getNotePcm(i));
+      }
+    }
+    if (!softTapBuffer) {
+      softTapBuffer = pcmToAudioBuffer(ac, getSoftTapPcm());
+    }
+    if (!silentBuffer) {
+      silentBuffer = ac.createBuffer(1, 128, ac.sampleRate);
+    }
+  }
+
+  function createAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    try {
+      return new AudioCtx({ latencyHint: 'interactive' });
+    } catch (_) {
+      return new AudioCtx();
+    }
+  }
+
+  function primeOutput(ac) {
+    if (!ac || !silentBuffer) return;
+    try {
+      const src = ac.createBufferSource();
+      src.buffer = silentBuffer;
+      src.connect(ac.destination);
+      src.start(0);
+    } catch (_) {}
+  }
+
+  function resumeContext(ac) {
+    if (!ac || ac.state === 'running') {
+      needsPrime = false;
+      return Promise.resolve();
+    }
+    return ac.resume()
+      .then(() => {
+        if (ctx === ac && ac.state === 'running') {
+          needsPrime = false;
+        }
+      })
+      .catch(() => {});
   }
 
   function ensureContext() {
     if (muted) return null;
     if (!ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
-      ctx = new AudioCtx();
-      noteBuffers = new Array(MARIMBA_FREQS.length).fill(null);
-      warmRemainingBuffers();
+      ctx = createAudioContext();
+      if (!ctx) return null;
+      materializeAllBuffers(ctx);
+      needsPrime = true;
     }
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
+    if (needsPrime || ctx.state !== 'running') {
+      // Prime a 128-frame silent render quantum synchronously inside the user
+      // gesture so CoreAudio / AudioFlinger / Web Audio render thread wakes up
+      // before the first drum tap instead of lagging on tap #1.
+      primeOutput(ctx);
+      if (ctx.state === 'running') {
+        needsPrime = false;
+      } else {
+        resumeContext(ctx);
+      }
     }
     return ctx;
   }
 
   function getNoteBuffer(ac, idx) {
     if (!noteBuffers[idx]) {
-      noteBuffers[idx] = renderMarimbaBuffer(ac, MARIMBA_FREQS[idx]);
+      noteBuffers[idx] = pcmToAudioBuffer(ac, getNotePcm(idx));
     }
     return noteBuffers[idx];
+  }
+
+  function startBufferNow(ac, buffer, delaySec) {
+    const src = ac.createBufferSource();
+    src.buffer = buffer;
+    src.connect(ac.destination);
+    if (delaySec > 0) {
+      src.start(ac.currentTime + SCHEDULE_CUSHION_SEC + delaySec);
+    } else {
+      src.start(0);
+    }
   }
 
   function playBuffer(buffer, delaySec = 0) {
     const ac = ensureContext();
     if (!ac || !buffer) return;
-    const src = ac.createBufferSource();
-    src.buffer = buffer;
-    src.connect(ac.destination);
-    src.start(ac.currentTime + SCHEDULE_CUSHION_SEC + Math.max(0, delaySec));
+    if (ac.state === 'running') {
+      startBufferNow(ac, buffer, delaySec);
+    } else {
+      resumeContext(ac).then(() => {
+        if (!muted && ctx === ac && ac.state === 'running') {
+          startBufferNow(ac, buffer, delaySec);
+        }
+      });
+    }
   }
 
   function unlock() {
@@ -164,12 +269,13 @@ window.KirjainAudio = (() => {
 
   function setMuted(flag) {
     muted = Boolean(flag);
-    if (ctx) {
-      if (muted && ctx.state === 'running') {
+    if (muted) {
+      needsPrime = true;
+      if (ctx && ctx.state === 'running') {
         ctx.suspend().catch(() => {});
-      } else if (!muted && ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
       }
+    } else {
+      ensureContext();
     }
   }
 
@@ -187,31 +293,53 @@ window.KirjainAudio = (() => {
   function playSoftTap() {
     const ac = ensureContext();
     if (!ac) return;
-    if (!softTapBuffer) softTapBuffer = renderSoftWoodTap(ac);
+    if (!softTapBuffer) softTapBuffer = pcmToAudioBuffer(ac, getSoftTapPcm());
     playBuffer(softTapBuffer, 0);
   }
 
   function playRoundComplete() {
     if (muted) return;
-    [0, 2, 3, 5].forEach((noteIdx, i) => {
-      playSyllable(noteIdx, i * 0.11);
-    });
+    const ac = ensureContext();
+    if (!ac || !noteBuffers) return;
+    const schedule = () => {
+      if (muted || ctx !== ac || ac.state !== 'running') return;
+      const base = ac.currentTime + SCHEDULE_CUSHION_SEC;
+      [0, 2, 3, 5].forEach((noteIdx, i) => {
+        const src = ac.createBufferSource();
+        src.buffer = getNoteBuffer(ac, noteIdx);
+        src.connect(ac.destination);
+        src.start(base + i * 0.11);
+      });
+    };
+    if (ac.state === 'running') {
+      schedule();
+    } else {
+      resumeContext(ac).then(schedule);
+    }
   }
 
   // Suspend cleanly when backgrounded (iPad home button / Clevertouch sleep)
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
     if (document.hidden) {
+      needsPrime = true;
       if (ctx.state === 'running') ctx.suspend().catch(() => {});
-    } else if (!muted && ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
+    } else if (!muted && ctx.state !== 'running') {
+      resumeContext(ctx);
     }
   });
 
-  // Unlock on first pointer interaction
-  window.addEventListener('pointerdown', () => {
-    if (!muted) ensureContext();
-  }, { passive: true });
+  // Unlock & prime on earliest user gesture (pointerup/touchend fallback for iOS Safari)
+  function handleGestureUnlock() {
+    if (muted) return;
+    if (!ctx || ctx.state !== 'running' || needsPrime) {
+      ensureContext();
+    }
+  }
+  window.addEventListener('pointerdown', handleGestureUnlock, { capture: true, passive: true });
+  window.addEventListener('pointerup', handleGestureUnlock, { capture: true, passive: true });
+  window.addEventListener('touchend', handleGestureUnlock, { capture: true, passive: true });
+  window.addEventListener('keydown', handleGestureUnlock, { capture: true, passive: true });
 
   return {
     unlock,
