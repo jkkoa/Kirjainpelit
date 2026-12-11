@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fi" data-theme="warm">
+<html lang="fi" data-theme="kirjain">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#FAF7F0" />
+  <meta name="theme-color" content="#F6F0E3" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Kirjainpelit" />
@@ -36,7 +36,7 @@
       <nav id="hub-grid" class="hub-grid" aria-label="Valitse peli"></nav>
     </div>
 
-    <!-- Calm layered horizon wave (100% still) -->
+    <!-- Calm layered horizon hills (100% still) -->
     <svg class="hub-horizon" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0,78 C290,14 620,118 980,82 C1190,62 1340,34 1440,46 L1440,170 L0,170 Z" fill="var(--horizon-back)" />
       <path d="M0,124 C340,76 740,146 1120,104 C1280,86 1380,94 1440,102 L1440,170 L0,170 Z" fill="var(--horizon-front)" />
@@ -54,7 +54,7 @@
       const readyGames = (window.KIRJAIN_GAMES || []).filter(g => g.ready);
 
       grid.innerHTML = readyGames.map(game => `
-        <a class="game-tile" href="${game.href}" data-game="${game.id}">
+        <a class="game-tile" href="${game.href}" data-game="${game.id}"${game.tint ? ` data-tint="${game.tint}"` : ''}>
           <div class="game-tile-art">
             ${window.KirjainHubIcons.render(game.id)}
           </div>
