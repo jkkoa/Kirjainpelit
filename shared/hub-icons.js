@@ -1,7 +1,8 @@
-/* Kirjainpelit — Hub & Setup Activity Icons (Bold Solid Blocks)
+/* Kirjainpelit — Hub & Setup Activity Icons (Oil-Pastel Picture-Book Blocks)
  * Style rules:
- * - Solid --brand rounded blocks with crisp white SIL Andika Bold glyphs/symbols.
- * - Zero thin wireframe borders, zero decorative floating dots or dashed lines.
+ * - Multi-color matte oil-pastel fills from shared/palette.css with warm charcoal outlines (var(--ink)),
+ *   matching the 2D word illustrations (img/words/*.webp).
+ * - Crisp authentic SIL Andika Bold glyphs; zero decorative floating dots or dashed lines.
  * - Vary tilt/posture naturally across games rather than repeating one identical tilt.
  */
 window.KirjainHubIcons = (() => {
@@ -13,24 +14,24 @@ window.KirjainHubIcons = (() => {
     U: 'M19.3 -50.9L39.9 -50.9Q39.2 -46.7 39 -39.2Q38.9 -31.7 38.9 -21.1L38.9 13.9Q38.9 30.6 29.1 40.7Q19.4 50.9 0.2 50.9Q-19.3 50.9 -29.1 40.7Q-38.9 30.6 -38.9 13.9L-38.9 -21.1Q-38.9 -31.2 -39 -39Q-39.1 -46.7 -39.9 -50.9L-19.3 -50.9L-19.3 10.8Q-19.3 18.2 -17.6 23.7Q-15.9 29.1 -11.7 32.2Q-7.4 35.2 0.2 35.2Q7.6 35.2 11.8 32.2Q15.9 29.1 17.6 23.7Q19.3 18.2 19.3 10.8L19.3 -50.9Z'
   };
 
-  function glyph(ch, x, y, h, fill = '#FFFFFF') {
+  function glyph(ch, x, y, h, fill = 'var(--surface)') {
     return `<path d="${GLYPHS[ch]}" fill="${fill}" transform="translate(${x} ${y}) scale(${(h / 100).toFixed(3)})" />`;
   }
 
   const ICONS = {
-    /* Tavutus — Hyphenated syllable blocks TA - VU with crisp tavuviiva */
+    /* Tavutus — Painted terracotta & butter-ochre syllable woodblocks TA - VU with warm charcoal outlines */
     tavutus: `
       <svg class="hub-svg hub-svg--tavutus" viewBox="0 0 120 120" aria-hidden="true">
         <g transform="rotate(-5 28 62)">
-          <rect x="7" y="40" width="42" height="42" rx="12" fill="var(--brand)" />
-          ${glyph('T', 19.6, 61, 18)}
-          ${glyph('A', 35.4, 61, 18)}
+          <rect x="7" y="40" width="42" height="42" rx="13" fill="var(--pastel-terracotta)" stroke="var(--ink)" stroke-width="3.6" stroke-linejoin="round" />
+          ${glyph('T', 19.6, 61, 18, 'var(--surface)')}
+          ${glyph('A', 35.4, 61, 18, 'var(--surface)')}
         </g>
-        <rect x="54.5" y="58.4" width="11" height="3.2" rx="1.6" fill="var(--brand-deep)" />
+        <path d="M55 60 Q60 58.2 65 60" fill="none" stroke="var(--ink)" stroke-width="4.2" stroke-linecap="round" />
         <g transform="rotate(4 92 58)">
-          <rect x="71" y="37" width="42" height="42" rx="12" fill="var(--brand)" />
-          ${glyph('V', 83.6, 58, 18)}
-          ${glyph('U', 101.8, 58, 18)}
+          <rect x="71" y="37" width="42" height="42" rx="13" fill="var(--ochre)" stroke="var(--ink)" stroke-width="3.6" stroke-linejoin="round" />
+          ${glyph('V', 83.6, 58, 18, 'var(--ink)')}
+          ${glyph('U', 101.8, 58, 18, 'var(--ink)')}
         </g>
       </svg>`
   };
